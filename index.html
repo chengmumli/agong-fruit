@@ -103,6 +103,18 @@ label.btn{display:block;text-align:center}
 .hours{display:flex;gap:6px;flex-wrap:wrap}
 .hours button{border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:8px 12px;font-size:14px}
 .hours button[aria-pressed="true"]{border-color:var(--plum);background:var(--plum-soft);color:var(--plum);font-weight:600}
+.lock{max-width:340px;margin:24px auto;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
+.lock h2{font-family:var(--f-disp);font-weight:500;font-size:20px;margin:0}
+.pindots{display:flex;gap:14px}
+.pindots span{width:16px;height:16px;border-radius:50%;border:2px solid var(--plum)}
+.pindots span.on{background:var(--plum)}
+.pindots.bad{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@media (prefers-reduced-motion:reduce){.pindots.bad{animation:none}}
+.pad{display:grid;grid-template-columns:repeat(3,72px);gap:12px}
+.pad button{width:72px;height:72px;border-radius:50%;border:1px solid var(--line);background:var(--surface);font-size:26px;font-family:var(--f-disp)}
+.pad button:active{background:var(--plum-soft)}
+.linkbtn{border:0;background:none;color:var(--plum);text-decoration:underline;padding:6px}
 .panelhd{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .prod .code{font-size:11px;letter-spacing:.06em;color:var(--pink-ink);font-weight:600}
 .top .sp{flex:1}
@@ -406,9 +418,26 @@ function renderSum(){
 }
 
 /* ---------- Settings ---------- */
-let resetArmed=false, liveArmed=false;
+let resetArmed=false, liveArmed=false, rmPinArmed=false;
+/* ---------- Owner PIN ---------- */
+const LOCKED_VIEWS=['stock','sum','set']; let unlockedUntil=0, pinBuf='', pinBad=false;
+async function hashPin(pin){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('suanbuay:'+pin));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const isLocked=()=>!!S.pinHash&&Date.now()>unlockedUntil;
+function renderLock(){
+  return `<div class="lock"><h2>ใส่ PIN เจ้าของ</h2><p class="note" style="margin:0">หน้านี้สำหรับเจ้าของร้าน คนช่วยขายใช้หน้าขายและเช่าชุดได้ตามปกติ</p>
+  <div class="pindots ${pinBad?'bad':''}">${[0,1,2,3].map(i=>`<span class="${pinBuf.length>i?'on':''}"></span>`).join('')}</div>
+  <div class="pad">${['1','2','3','4','5','6','7','8','9','','0','⌫'].map(k=>k?`<button data-pin="${k}" aria-label="${k==='⌫'?'ลบ':k}">${k}</button>`:'<span></span>').join('')}</div>
+  <button class="linkbtn" data-act="forgotpin">ลืม PIN</button></div>`;
+}
+function pinPanel(){
+  const inputs=`<div class="row2"><label class="f">PIN 4 หลัก<input id="pin1" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label><label class="f">ใส่ซ้ำอีกครั้ง<input id="pin2" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label></div>`;
+  return S.pinHash?`<div class="panel stack"><h2>PIN เจ้าของ</h2><p class="note" style="margin:0">ตั้งไว้แล้ว ล็อกหน้าสต็อก สรุปวันนี้ และตั้งค่า ปลดล็อกแล้วจะเปิดได้ 10 นาที หรือจนกว่าจะออกจากแอป</p>
+    <div class="row2"><button class="btn ghost" data-act="lock">ล็อกตอนนี้</button><button class="btn ghost" data-act="rmpin">${rmPinArmed?'แตะอีกครั้งเพื่อยืนยัน':'ยกเลิก PIN'}</button></div>
+    ${inputs}<button class="btn primary" data-act="setpin">เปลี่ยน PIN</button></div>`
+  :`<div class="panel stack"><h2>PIN เจ้าของ</h2><p class="note" style="margin:0">ตั้ง PIN เพื่อล็อกหน้าสต็อก (แก้ราคา ลบสินค้า) สรุปยอด และตั้งค่า ไม่ให้คนช่วยขายเข้าได้</p>${inputs}<button class="btn primary" data-act="setpin">ตั้ง PIN</button></div>`;
+}
 function renderSet(){
-  return `<div class="panel stack"><h2>รับเงินพร้อมเพย์</h2>
+  return pinPanel()+`<div class="panel stack"><h2>รับเงินพร้อมเพย์</h2>
     <label class="f">เบอร์มือถือหรือเลขบัตรประชาชนที่ผูกพร้อมเพย์<input id="ppid" inputmode="numeric" value="${esc(S.ppid)}"></label>
     ${S.ppid==='0812345678'?`<div class="warnbox">ตอนนี้เป็นเบอร์ตัวอย่าง อย่าให้ลูกค้าสแกนจ่ายจริงจนกว่าจะเปลี่ยนเป็นเบอร์ของสวน</div>`:''}
     <button class="btn primary" data-act="saveppid">บันทึกเบอร์</button></div>
@@ -579,6 +608,11 @@ document.addEventListener('click',e=>{
   if(d.retm){retForm.method=d.retm;retForm.deduct=$('#rded')?.value||'';returnSheet();return}
   if(d.rcpt){const [k,id]=d.rcpt.split(':');if(k==='s')openReceipt(saleRcpt(S.sales.find(s=>s.id===id)));else openReceipt(rentRcpt(S.rentals.find(r=>r.id===id)));return}
   if(d.nfont){S.nameFont=d.nfont;save();render();toast('เปลี่ยนฟอนต์ชื่อร้านแล้ว');return}
+  if(d.pin){
+    if(d.pin==='⌫')pinBuf=pinBuf.slice(0,-1);else if(pinBuf.length<4)pinBuf+=d.pin;
+    pinBad=false;render();
+    if(pinBuf.length===4){const tryPin=pinBuf;hashPin(tryPin).then(h=>{pinBuf='';if(h===S.pinHash){unlockedUntil=Date.now()+10*60e3;render()}else{pinBad=true;render();toast('PIN ไม่ถูกต้อง')}})}
+    return}
   if(d.delcat){if(S.products.some(p=>p.cat===d.delcat)){toast('ย้ายหรือลบสินค้าในหมวดนี้ก่อน');return}keepCatNames();S.cats=S.cats.filter(c=>c.id!==d.delcat);if(filter===d.delcat)filter='all';save();render();toast('ลบหมวดแล้ว');return}
   if(d.edit){edForm={...prod(d.edit)};delArmed=false;editSheet();return}
   if(d.ecat){keepEd();edForm.cat=d.ecat;editSheet();return}
@@ -618,6 +652,14 @@ document.addEventListener('click',e=>{
     case 'deflogo': S.logo=SHOP_LOGO;S.logoWide=true;save();render();toast('ใช้โลโก้สวนบ๊วยแล้ว');break;
     case 'rmlogo': S.logo='';save();render();toast('กลับไปใช้ดอกบ๊วยแล้ว');break;
     case 'golive': if(!liveArmed){liveArmed=true;render();setTimeout(()=>{liveArmed=false;if(view==='set')render()},4000)}else{liveArmed=false;S.sales=[];S.rentals=[];S.live=true;cart=[];save();render();toast('พร้อมใช้งานจริงแล้ว')} break;
+    case 'setpin': {const a=$('#pin1').value,b=$('#pin2').value;
+      if(!/^\d{4}$/.test(a)){toast('PIN ต้องเป็นตัวเลข 4 หลัก');break}
+      if(a!==b){toast('PIN สองช่องไม่ตรงกัน');break}
+      hashPin(a).then(h=>{S.pinHash=h;unlockedUntil=Date.now()+10*60e3;save();render();toast('ตั้ง PIN แล้ว อย่าลืมจำไว้นะคะ')});break}
+    case 'lock': unlockedUntil=0;render();toast('ล็อกแล้ว');break;
+    case 'rmpin': if(!rmPinArmed){rmPinArmed=true;render();setTimeout(()=>{rmPinArmed=false;if(view==='set')render()},4000)}else{rmPinArmed=false;S.pinHash='';save();render();toast('ยกเลิก PIN แล้ว')} break;
+    case 'forgotpin': openSheet(head('ลืม PIN','ใส่เบอร์พร้อมเพย์ที่ตั้งไว้ในแอป เพื่อล้าง PIN แล้วตั้งใหม่')+`<div class="stack"><label class="f">เบอร์พร้อมเพย์<input id="fpp" inputmode="numeric" autocomplete="off"></label><button class="btn primary block" data-act="resetpin">ล้าง PIN</button></div>`);break;
+    case 'resetpin': {const v=$('#fpp').value.replace(/\D/g,'');if(v&&v===String(S.ppid).replace(/\D/g,'')){S.pinHash='';save();closeSheet();render();toast('ล้าง PIN แล้ว ตั้งใหม่ได้ในหน้าตั้งค่า')}else toast('เบอร์ไม่ตรงกับที่ตั้งไว้');break}
     case 'savecats': keepCatNames();save();render();toast('บันทึกชื่อหมวดแล้ว');break;
     case 'returned': {
       const r=S.rentals.find(x=>x.id===retForm.id);const dep=r.deposit*r.qty;
@@ -634,6 +676,7 @@ document.addEventListener('input',e=>{
   if(e.target.id==='rded'){const r=S.rentals.find(x=>x.id===retForm.id);const dep=r.deposit*r.qty;$('#refund').textContent=baht(dep-Math.min(dep,Number(e.target.value)||0))}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.pinHash){unlockedUntil=0;pinBuf='';if(LOCKED_VIEWS.includes(view)){closeSheet();render()}}});
 function keepRentInputs(){const n=$('#rname'),p=$('#rphone');if(n)rentForm.customer=n.value;if(p)rentForm.phone=p.value;rentForm.customer??='';rentForm.phone??=''}
 function openCart(){openSheet(head('ตะกร้า')+`<div class="cart">${cartHTML()}</div>`)}
 let toastT;function toast(m){clearTimeout(toastT);let el=$('.toast');if(!el){el=document.createElement('div');el.className='toast';el.setAttribute('role','status');document.body.appendChild(el)}el.textContent=m;toastT=setTimeout(()=>el.remove(),2200)}
@@ -651,7 +694,7 @@ function render(){
   $('#nametext').hidden=wide;
   $('#samplepill').hidden=!!S.live;
   $('#today').textContent=new Date().toLocaleDateString('th-TH',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
-  const v={sell:renderSell,rent:renderRent,stock:renderStock,sum:renderSum,set:renderSet}[view]();
+  const v=(LOCKED_VIEWS.includes(view)&&isLocked())?renderLock():{sell:renderSell,rent:renderRent,stock:renderStock,sum:renderSum,set:renderSet}[view]();
   $('#main').innerHTML=`<div class="view">${v}</div>`;renderTabs();
 }
 /* ---------- Countdown & alerts ---------- */
@@ -662,6 +705,7 @@ const overdue=()=>S.rentals.filter(r=>r.status==='out'&&Date.now()>dueOf(r));
 const overdueIds=()=>overdue().map(r=>r.id);
 function dur(ms){const t=Math.floor(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s).padStart(2,'0')}
 function tick(){
+  if(S.pinHash&&unlockedUntil&&Date.now()>unlockedUntil&&LOCKED_VIEWS.includes(view)&&!$('#layer').innerHTML){unlockedUntil=0;render()}
   document.querySelectorAll('[data-due]').forEach(el=>{const left=Number(el.dataset.due)-Date.now();el.classList.toggle('over',left<=0);el.textContent=left>0?'เหลือ '+dur(left):'เกิน '+dur(-left)});
   const od=overdue(), fresh=od.filter(r=>!dismissed.has(r.id));
   if(fresh.some(r=>!beeped.has(r.id))){fresh.forEach(r=>beeped.add(r.id));beep();if(view==='rent'&&!$('#layer').innerHTML)render();else renderTabs()}
