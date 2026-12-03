@@ -1,6 +1,6 @@
 // แคชไฟล์แอปไว้ในเครื่อง ให้เปิดได้แม้ไม่มีเน็ต
 // เปลี่ยนเลขเวอร์ชันทุกครั้งที่อัปเดตไฟล์ เพื่อให้เครื่องโหลดของใหม่
-const CACHE = 'suanbuay-pos-v4';
+const CACHE = 'suanbuay-pos-v5';
 const ASSETS = ['./', 'index.html', 'qrcode.js', 'manifest.webmanifest',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
