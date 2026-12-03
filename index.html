@@ -121,6 +121,10 @@ label.btn{display:block;text-align:center}
 .linkbtn{border:0;background:none;color:var(--plum);text-decoration:underline;padding:6px}
 .daynav{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
 .daynav input{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 10px;font-size:16px;color:var(--ink);min-width:0;flex:1;max-width:200px}
+.bkstrip{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--plum-soft);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px}
+.bkstrip .msg{flex:1;min-width:180px;font-size:13px;color:var(--muted);line-height:1.4}
+.bkstrip .msg b{display:block;color:var(--ink);font-size:14px}
+.bkstrip .btns{display:flex;gap:6px}
 .panelhd{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .prod .code{font-size:11px;letter-spacing:.06em;color:var(--pink-ink);font-weight:600}
 .top .sp{flex:1}
@@ -476,7 +480,9 @@ function renderSet(){
     <button class="btn primary" data-act="exportjson">สำรองข้อมูลทั้งหมด (ไฟล์สำรอง)</button>
     <button class="btn ghost" data-act="exportcsv">ส่งออกยอดขายเป็นไฟล์ Excel (CSV)</button>
     <label class="btn ghost" for="importfile">นำข้อมูลกลับจากไฟล์สำรอง</label><input id="importfile" class="vh" type="file" accept=".json,application/json">
-    <p class="note" style="margin:0">ไฟล์สำรองใช้ย้ายข้อมูลไปเครื่องใหม่ได้ ไฟล์ Excel ไว้เปิดดูหรือทำบัญชี</p></div>
+    <p class="note" style="margin:0">ไฟล์สำรองใช้ย้ายข้อมูลไปเครื่องใหม่ได้ ไฟล์ Excel ไว้เปิดดูหรือทำบัญชี</p>
+    <div class="stack" style="gap:6px"><span class="note">เตือนให้สำรองทุกวัน ตั้งแต่เวลา</span><div class="hours">${[[15,'15:00'],[17,'17:00'],[19,'19:00'],['off','ไม่ต้องเตือน']].map(([v,l])=>`<button data-bkh="${v}" aria-pressed="${v==='off'?S.backupRemind===false:(S.backupRemind!==false&&(S.backupHour??17)===v)}">${l}</button>`).join('')}</div>
+    <p class="note" style="margin:0">ถึงเวลาจะมีแถบเตือนด้านบน แตะ "สำรองตอนนี้" แล้วเลือก "บันทึกไปยัง ไฟล์" ครั้งแรกเลือกโฟลเดอร์ไว้ ครั้งต่อไป iPhone จะจำโฟลเดอร์เดิม ถ้าลืมสำรองเมื่อวาน แถบจะขึ้นตั้งแต่เปิดแอป</p></div></div>
   <div class="panel stack"><h2>ข้อมูลในเครื่องนี้</h2>
     ${S.live?'':`<button class="btn primary" data-act="golive">${liveArmed?'แตะอีกครั้งเพื่อยืนยัน':'เริ่มใช้งานจริง (ล้างยอดขายตัวอย่าง)'}</button>
     <p class="note" style="margin:0">ล้างบิลขายและการเช่าตัวอย่างทั้งหมด แต่เก็บรายการสินค้าไว้ให้แก้ชื่อ ราคา รูปต่อได้ แนะนำให้ตั้งเบอร์พร้อมเพย์ก่อน</p>`}
@@ -602,6 +608,17 @@ async function receiptImg(r){
   return c.toDataURL('image/png');
 }
 let lastRcpt=null, pendingImport=null;
+function needBackup(){
+  if(S.backupRemind===false)return false;
+  if(!S.sales.length&&!S.rentals.length)return false;
+  const now=new Date(),today=dayKey(now);
+  if(S.backupSnooze===today)return false;
+  const last=S.lastBackup?dayKey(new Date(S.lastBackup)):null;
+  if(last===today)return false;
+  const y=new Date(now);y.setDate(y.getDate()-1);
+  return now.getHours()>=(S.backupHour??17)||!last||last<dayKey(y);
+}
+function backupStrip(){return `<div class="bkstrip"><div class="msg"><b>ยังไม่ได้สำรองข้อมูลวันนี้</b>แตะ "สำรองตอนนี้" แล้วเลือก "บันทึกไปยัง ไฟล์"</div><div class="btns"><button class="btn primary sm" data-act="exportjson">สำรองตอนนี้</button><button class="btn ghost sm" data-act="bksnooze">พรุ่งนี้</button></div></div>`}
 function storageUsed(){try{const n=(localStorage.getItem(KEY)||'').length*2;return (n/1048576).toFixed(1)+' จาก ~5 MB'}catch(e){return '-'}}
 const csvq=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
 function salesCsv(){
@@ -678,6 +695,7 @@ document.addEventListener('click',e=>{
     if(pinBuf.length===4){const tryPin=pinBuf;hashPin(tryPin).then(h=>{pinBuf='';if(h===S.pinHash){unlockedUntil=Date.now()+10*60e3;render()}else{pinBad=true;render();toast('PIN ไม่ถูกต้อง')}})}
     return}
   if(d.dshift){const cur=parseDay(sumDay||dayKey(new Date()));cur.setDate(cur.getDate()+Number(d.dshift));const k=dayKey(cur);sumDay=k>=dayKey(new Date())?null:k;render();return}
+  if(d.bkh){if(d.bkh==='off')S.backupRemind=false;else{S.backupRemind=true;S.backupHour=Number(d.bkh)}save();render();return}
   if(d.delcat){if(S.products.some(p=>p.cat===d.delcat)){toast('ย้ายหรือลบสินค้าในหมวดนี้ก่อน');return}keepCatNames();S.cats=S.cats.filter(c=>c.id!==d.delcat);if(filter===d.delcat)filter='all';save();render();toast('ลบหมวดแล้ว');return}
   if(d.edit){edForm={...prod(d.edit)};delArmed=false;editSheet();return}
   if(d.ecat){keepEd();edForm.cat=d.ecat;editSheet();return}
@@ -727,6 +745,7 @@ document.addEventListener('click',e=>{
     case 'rmpin': if(!rmPinArmed){rmPinArmed=true;render();setTimeout(()=>{rmPinArmed=false;if(view==='set')render()},4000)}else{rmPinArmed=false;S.pinHash='';save();render();toast('ยกเลิก PIN แล้ว')} break;
     case 'forgotpin': openSheet(head('ลืม PIN','ใส่เบอร์พร้อมเพย์ที่ตั้งไว้ในแอป เพื่อล้าง PIN แล้วตั้งใหม่')+`<div class="stack"><label class="f">เบอร์พร้อมเพย์<input id="fpp" inputmode="numeric" autocomplete="off"></label><button class="btn primary block" data-act="resetpin">ล้าง PIN</button></div>`);break;
     case 'resetpin': {const v=$('#fpp').value.replace(/\D/g,'');if(v&&v===String(S.ppid).replace(/\D/g,'')){S.pinHash='';save();closeSheet();render();toast('ล้าง PIN แล้ว ตั้งใหม่ได้ในหน้าตั้งค่า')}else toast('เบอร์ไม่ตรงกับที่ตั้งไว้');break}
+    case 'bksnooze': S.backupSnooze=dayKey(new Date());save();render();break;
     case 'dtoday': sumDay=null;render();break;
     case 'exportjson': {const name=`สำรอง-POS-สวนบ๊วย-${dayKey(new Date())}.json`;
       shareOrDownload(new File([JSON.stringify({app:'suanbuay-pos',v:1,exported:Date.now(),data:S})],name,{type:'application/json'})).then(ok=>{if(ok){S.lastBackup=Date.now();save();render()}});break}
@@ -767,7 +786,7 @@ function render(){
   $('#samplepill').hidden=!!S.live;
   $('#today').textContent=new Date().toLocaleDateString('th-TH',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
   const v=(LOCKED_VIEWS.includes(view)&&isLocked())?renderLock():{sell:renderSell,rent:renderRent,stock:renderStock,sum:renderSum,set:renderSet}[view]();
-  $('#main').innerHTML=`<div class="view">${v}</div>`;renderTabs();
+  $('#main').innerHTML=`<div class="view">${needBackup()?backupStrip():''}${v}</div>`;renderTabs();
 }
 /* ---------- Countdown & alerts ---------- */
 let actx=null, dismissed=new Set(), beeped=new Set();
