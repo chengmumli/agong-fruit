@@ -1,8 +1,10 @@
 // แคชไฟล์แอปไว้ในเครื่อง ให้เปิดได้แม้ไม่มีเน็ต
 // เปลี่ยนเลขเวอร์ชันทุกครั้งที่อัปเดตไฟล์
-const CACHE = 'suanbuay-pos-v8';
+const CACHE = 'suanbuay-pos-v9';
 const ASSETS = ['./', 'index.html', 'qrcode.js', 'manifest.webmanifest',
-  'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
+  'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
+  // รูปชุดเช่า
+  ...["A01", "A02", "A03", "A04", "A05", "A06", "A07", "A08", "C01", "C02", "C03", "C04", "C05", "C06", "C07", "F01", "F02", "F03", "F04", "F05", "F06", "H01", "H02", "H03", "H04", "H05", "H06", "H07", "H08", "H09", "H10", "H11", "H12", "H13", "H14", "H15", "K01", "K02", "K03", "K04", "K05", "K06", "K07", "K08", "M01", "M02", "M03", "M04", "W01", "W02", "W03", "W04", "W05", "W06", "W07", "W08", "W09"].map(c => 'img/rent/' + c + '.jpg')];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
