@@ -141,6 +141,9 @@ main{overflow:auto;min-height:0;overscroll-behavior:contain;-webkit-overflow-scr
 .sell>div{min-width:0}
 @media (min-width:760px){.sell{grid-template-columns:minmax(0,1fr) 330px;align-items:start}.cartbar{display:none!important}}
 @media (max-width:759px){.cart-col{display:none}}
+.search{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:0 12px;margin-bottom:10px}
+.search svg{width:18px;height:18px;color:var(--muted);flex:none}
+.search input{border:0;background:transparent;outline:0;padding:11px 0;font-size:16px;color:var(--ink);width:100%;min-width:0}
 .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px;scrollbar-width:none}
 .chip{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:6px 14px;font-size:14px;display:flex;align-items:center;gap:7px}
 .chip .dot{width:9px;height:9px;border-radius:50%}
@@ -323,7 +326,7 @@ function seedShop(){
   S.seedV=SEED_V;save();
 }
 const isRent=cat=>cat==='rent'||!!CATS[cat]?.rent;
-let view='sell', filter='all', cart=[];
+let view='sell', filter='all', cart=[], q='';
 const uid=()=>Math.random().toString(36).slice(2,9);
 seedShop();
 
@@ -393,20 +396,21 @@ function cartHTML(){
      <button class="btn primary block" data-act="checkout">คิดเงิน</button>`;
 }
 function renderSell(){
-  const list=S.products.filter(p=>filter==='all'||p.cat===filter);
+  const list=S.products;
   const chips=[['all','ทั้งหมด','var(--ink)'],...Object.entries(CATS).map(([k,c])=>[k,c.name,c.color])];
   return `<div class="sell"><div>
+    ${searchBox('ค้นหาชื่อหรือรหัส เช่น H01, บ๊วย')}
     <div class="chips" role="group" aria-label="หมวดสินค้า">${chips.map(([k,n,c])=>`<button class="chip" data-filter="${k}" aria-pressed="${filter===k}">${k!=='all'?`<span class="dot" style="background:${c}"></span>`:''}${n}</button>`).join('')}</div>
     <div class="grid">${list.map(p=>{
       const inCart=cart.find(c=>c.pid===p.id)?.qty||0;
       const rent=isRent(p.cat);
       const left=p.stock-inCart;
-      return `<button class="prod" style="--cat:${CATS[p.cat].color}" data-prod="${p.id}" ${left<=0?'disabled':''}>
+      return `<button class="prod" style="--cat:${CATS[p.cat].color}" data-prod="${p.id}" data-cat="${p.cat}" data-q="${esc(qKey(p))}" ${left<=0?'disabled':''}>
         ${p.img?`<img class="ph" src="${p.img}" alt="">`:''}${inCart?`<span class="inCart num">${inCart}</span>`:''}
         ${p.code?`<span class="code num">รหัส ${esc(p.code)}</span>`:''}<span class="nm">${esc(p.name)}</span>
         <span class="pr num">${baht(p.price)}${rent?` <small>+ มัดจำ ${baht(p.deposit)}</small>`:''}</span>
         <span class="st num ${left<=3?'low':''}">${left<=0?(rent?'ชุดออกหมด':'หมด'):(rent?`ว่าง ${left} ชุด`:`เหลือ ${left}`)}</span>
-      </button>`}).join('')}</div>
+      </button>`}).join('')}</div><div class="empty" id="noresult" hidden></div>
     ${cart.length?`<button class="cartbar" data-act="opencart"><span class="ct num">ตะกร้า ${cartCount()} ชิ้น</span><b class="num">${baht(cartTotal())}</b></button>`:''}
   </div>
   <aside class="cart-col cart"><h2>ตะกร้า</h2>${cartHTML()}</aside></div>`;
@@ -429,10 +433,22 @@ function renderRent(){
     <div class="meta num">${esc(r.name)} × ${r.qty} · ${tm(r.time)}–${tm(r.returnTime)}${r.deduct?` · หัก ${baht(r.deduct)}`:''}</div></div>`).join(''):`<div class="empty">ยังไม่มี</div>`}</div>`;
 }
 
+const qKey=p=>[p.code,p.name,CATS[p.cat]?.name].join(' ').toLowerCase();
+const searchBox=ph=>`<label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="${ph}" value="${esc(q)}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="ค้นหาสินค้า"></label>`;
+function applySearch(){
+  const t=q.trim().toLowerCase(), words=t.split(/\s+/).filter(Boolean);
+  const hit=el=>words.every(w=>el.dataset.q.includes(w));
+  let shown=0;
+  document.querySelectorAll('.prod[data-q]').forEach(el=>{const ok=t?hit(el):(filter==='all'||el.dataset.cat===filter);el.hidden=!ok;if(ok)shown++});
+  document.querySelectorAll('.stockrow[data-q]').forEach(el=>{const ok=!t||hit(el);el.hidden=!ok;if(ok)shown++});
+  document.querySelectorAll('.stockgroup').forEach(g=>{g.hidden=!!t&&!g.querySelector('.stockrow:not([hidden])')});
+  const nr=$('#noresult');if(nr){nr.hidden=!(t&&!shown);nr.textContent=`ไม่พบ "${q.trim()}"`}
+  document.querySelectorAll('.chips .chip').forEach(c=>c.style.opacity=t?.45:'');
+}
 /* ---------- Stock ---------- */
 function renderStock(){
-  return `<div class="panel"><div class="panelhd"><h2 style="margin:0">สินค้าและสต็อก</h2><button class="btn primary" data-act="newprod">+ เพิ่มสินค้า</button></div>${Object.entries(CATS).map(([k,c])=>`<div class="stockgroup"><h3>${c.name}</h3>${S.products.filter(p=>p.cat===k).map(p=>
-    `<div class="stockrow"><span class="th" style="--c:${c.color}">${p.img?`<img src="${p.img}" alt="">`:''}</span><button class="editbtn" data-edit="${p.id}"><div>${p.code?esc(p.code)+' ':''}${esc(p.name)}</div><div class="sub num">${baht(p.price)}${p.deposit?` · มัดจำ ${baht(p.deposit)}`:''} · <span style="color:var(--plum)">แก้ไข</span></div></button>
+  return `<div class="panel"><div class="panelhd"><h2 style="margin:0">สินค้าและสต็อก</h2><button class="btn primary" data-act="newprod">+ เพิ่มสินค้า</button></div>${searchBox('ค้นหาสินค้าในสต็อก')}<div class="empty" id="noresult" hidden></div>${Object.entries(CATS).map(([k,c])=>`<div class="stockgroup"><h3>${c.name}</h3>${S.products.filter(p=>p.cat===k).map(p=>
+    `<div class="stockrow" data-q="${esc(qKey(p))}"><span class="th" style="--c:${c.color}">${p.img?`<img src="${p.img}" alt="">`:''}</span><button class="editbtn" data-edit="${p.id}"><div>${p.code?esc(p.code)+' ':''}${esc(p.name)}</div><div class="sub num">${baht(p.price)}${p.deposit?` · มัดจำ ${baht(p.deposit)}`:''} · <span style="color:var(--plum)">แก้ไข</span></div></button>
     <div class="step"><button data-sdec="${p.id}" aria-label="ลดสต็อก">−</button><span class="num" style="min-width:34px;${p.stock<=3?'color:var(--warn);font-weight:600':''}">${p.stock}</span><button data-sinc="${p.id}" aria-label="เพิ่มสต็อก">+</button></div></div>`).join('')}</div>`).join('')}
   <p class="note">แตะชื่อสินค้าเพื่อใส่รูป แก้ราคา หรือลบสินค้า ขายแล้วระบบตัดสต็อกให้เอง ปุ่ม + − ใช้ตอนเติมของหรือนับของจริงไม่ตรง ชุดเช่าจะนับเฉพาะชุดที่ว่างอยู่</p></div>`;
 }
@@ -711,7 +727,7 @@ document.addEventListener('click',e=>{
   if(t.matches('[data-close]')&&(t.classList.contains('overlay')||t.classList.contains('x'))){closeSheet();return}
   const b=t.closest('button'); if(!b) return;
   const d=b.dataset;
-  if(d.filter){filter=d.filter;render();return}
+  if(d.filter){filter=d.filter;q='';render();return}
   if(d.prod){const p=prod(d.prod);
     if(isRent(p.cat)){rentForm={pid:p.id,qty:1,method:'cash',hours:S.rentHours};rentSheet();return}
     const c=cart.find(x=>x.pid===p.id); if(c){if(c.qty<p.stock)c.qty++}else cart.push({pid:p.id,qty:1}); render();return}
@@ -800,6 +816,7 @@ document.addEventListener('click',e=>{
   }
 });
 document.addEventListener('input',e=>{
+  if(e.target.id==='q'){q=e.target.value;applySearch();return}
   if(e.target.id==='recv'){pay.received=e.target.value;const t=cartTotal(),r=Number(pay.received)||0;$('#change').textContent=r>=t?baht(r-t):'–';
     const btn=document.querySelector('[data-act="paid"]');if(btn)btn.disabled=!!(r&&r<t)}
   if(e.target.id==='rded'){const r=S.rentals.find(x=>x.id===retForm.id);const dep=r.deposit*r.qty;$('#refund').textContent=baht(dep-Math.min(dep,Number(e.target.value)||0))}
@@ -824,7 +841,7 @@ function render(){
   $('#samplepill').hidden=!!S.live;
   $('#today').textContent=new Date().toLocaleDateString('th-TH',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
   const v=(LOCKED_VIEWS.includes(view)&&isLocked())?renderLock():{sell:renderSell,rent:renderRent,stock:renderStock,sum:renderSum,set:renderSet}[view]();
-  $('#main').innerHTML=`<div class="view">${needBackup()?backupStrip():''}${v}</div>`;renderTabs();
+  $('#main').innerHTML=`<div class="view">${needBackup()?backupStrip():''}${v}</div>`;renderTabs();applySearch();
 }
 /* ---------- Countdown & alerts ---------- */
 let actx=null, dismissed=new Set(), beeped=new Set();
