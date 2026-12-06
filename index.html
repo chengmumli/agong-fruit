@@ -130,7 +130,7 @@ label.btn,a.btn{text-decoration:none;color:inherit;display:block;text-align:cent
 .top .sp{flex:1}
 main{overflow:auto;min-height:0;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .view{padding-block:14px 24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.tabs{display:grid;grid-template-columns:repeat(5,1fr);background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
 .tabs button{border:0;background:none;padding:10px 2px 9px;font-size:13px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;position:relative}
 .tabs button svg{width:22px;height:22px}
 .tabs button[aria-current="page"]{color:var(--plum);font-weight:600}
@@ -251,6 +251,8 @@ label.f input{border:1px solid var(--line);background:var(--bg);border-radius:10
 <div id="layer"></div>
 
 <script src="qrcode.js"></script>
+<script src="sync-config.js"></script>
+<script src="sync.js"></script>
 <script>
 const defaultCats=()=>[
   {id:'prod', name:'ผลผลิตจากสวน', color:'var(--c-prod)'},
@@ -371,6 +373,7 @@ function maskId(d){d=String(d).replace(/\D/g,'');return d.length>4?'x'.repeat(d.
 
 /* ---------- Tabs ---------- */
 const ICON={
+  orders:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 8h6M9 12h6M9 16h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
   sell:'<path d="M3 4h2l2.4 11h11L21 7H6.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="9" cy="19.5" r="1.5" fill="currentColor"/><circle cx="17" cy="19.5" r="1.5" fill="currentColor"/>',
   rent:'<path d="M8 3 4 6l2 4 2-1v12h8V9l2 1 2-4-4-3c0 2-1.8 3-4 3S8 5 8 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
   stock:'<path d="M3 8 12 3l9 5v9l-9 5-9-5Z M3 8l9 5 9-5 M12 13v9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
@@ -379,8 +382,9 @@ const ICON={
 };
 function renderTabs(){
   const out=S.rentals.filter(r=>r.status==='out').length, late=S.rentals.filter(r=>r.status==='out'&&Date.now()>dueOf(r)).length;
-  const t=[['sell','ขาย'],['rent','เช่าชุด'],['stock','สต็อก'],['sum','สรุปยอด'],['set','ตั้งค่า']];
-  $('#tabs').innerHTML=t.map(([k,n])=>`<button data-tab="${k}" ${view===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>${n}${k==='rent'&&out?`<span class="badge num" ${late?'style="background:var(--warn);color:var(--on-warn)"':''}>${out}</span>`:''}</button>`).join('');
+  const t=[['sell','ขาย'],...(Sync.showTab()?[['orders','ออเดอร์']]:[]),['rent','เช่าชุด'],['stock','สต็อก'],['sum','สรุปยอด'],['set','ตั้งค่า']];
+  const no=Sync.count();
+  $('#tabs').innerHTML=t.map(([k,n])=>`<button data-tab="${k}" ${view===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>${n}${k==='rent'&&out?`<span class="badge num" ${late?'style="background:var(--warn);color:var(--on-warn)"':''}>${out}</span>`:''}${k==='orders'&&no?`<span class="badge num" style="background:var(--warn);color:var(--on-warn)">${no}</span>`:''}</button>`).join('');
 }
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;view=b.dataset.tab;render();$('#main').scrollTop=0});
 
@@ -404,12 +408,12 @@ function renderSell(){
     <div class="grid">${list.map(p=>{
       const inCart=cart.find(c=>c.pid===p.id)?.qty||0;
       const rent=isRent(p.cat);
-      const left=p.stock-inCart;
-      return `<button class="prod" style="--cat:${CATS[p.cat].color}" data-prod="${p.id}" data-cat="${p.cat}" data-q="${esc(qKey(p))}" ${left<=0?'disabled':''}>
+      const left=p.stock-inCart, away=rent&&Sync.busyElsewhere(p);
+      return `<button class="prod" style="--cat:${CATS[p.cat].color}" data-prod="${p.id}" data-cat="${p.cat}" data-q="${esc(qKey(p))}" ${left<=0||away?'disabled':''}>
         ${p.img?`<img class="ph" src="${p.img}" alt="">`:''}${inCart?`<span class="inCart num">${inCart}</span>`:''}
         ${p.code?`<span class="code num">รหัส ${esc(p.code)}</span>`:''}<span class="nm">${esc(p.name)}</span>
         <span class="pr num">${baht(p.price)}${rent?` <small>+ มัดจำ ${baht(p.deposit)}</small>`:''}</span>
-        <span class="st num ${left<=3?'low':''}">${left<=0?(rent?'ชุดออกหมด':'หมด'):(rent?`ว่าง ${left} ชุด`:`เหลือ ${left}`)}</span>
+        <span class="st num ${left<=3||away?'low':''}">${away?'เช่าอยู่ (เครื่องอื่น)':left<=0?(rent?'ชุดออกหมด':'หมด'):(rent?`ว่าง ${left} ชุด`:`เหลือ ${left}`)}</span>
       </button>`}).join('')}</div><div class="empty" id="noresult" hidden></div>
     ${cart.length?`<button class="cartbar" data-act="opencart"><span class="ct num">ตะกร้า ${cartCount()} ชิ้น</span><b class="num">${baht(cartTotal())}</b></button>`:''}
   </div>
@@ -508,7 +512,7 @@ function pinPanel(){
   :`<div class="panel stack"><h2>PIN เจ้าของ</h2><p class="note" style="margin:0">ตั้ง PIN เพื่อล็อกหน้าสต็อก (แก้ราคา ลบสินค้า) สรุปยอด และตั้งค่า ไม่ให้คนช่วยขายเข้าได้</p>${inputs}<button class="btn primary" data-act="setpin">ตั้ง PIN</button></div>`;
 }
 function renderSet(){
-  return pinPanel()+`<div class="panel stack"><h2>รับเงินพร้อมเพย์</h2>
+  return pinPanel()+Sync.panel()+`<div class="panel stack"><h2>รับเงินพร้อมเพย์</h2>
     <label class="f">เบอร์มือถือหรือเลขบัตรประชาชนที่ผูกพร้อมเพย์<input id="ppid" inputmode="numeric" value="${esc(S.ppid)}"></label>
     ${S.ppid==='0812345678'?`<div class="warnbox">ตอนนี้เป็นเบอร์ตัวอย่าง อย่าให้ลูกค้าสแกนจ่ายจริงจนกว่าจะเปลี่ยนเป็นเบอร์ของสวน</div>`:''}
     <button class="btn primary" data-act="saveppid">บันทึกเบอร์</button></div>
@@ -738,6 +742,7 @@ document.addEventListener('click',e=>{
   if(t.matches('[data-close]')&&(t.classList.contains('overlay')||t.classList.contains('x'))){closeSheet();return}
   const b=t.closest('button'); if(!b) return;
   const d=b.dataset;
+  if(Sync.click(d))return;
   if(d.filter){filter=d.filter;q='';render();return}
   if(d.prod){const p=prod(d.prod);
     if(isRent(p.cat)){rentForm={pid:p.id,qty:1,method:'cash',hours:S.rentHours};rentSheet();return}
@@ -790,7 +795,7 @@ document.addEventListener('click',e=>{
     case 'rentpaid': {
       keepRentInputs();const p=prod(rentForm.pid);p.stock-=rentForm.qty;
       const rec={id:uid(),no:nextNo(),time:Date.now(),pid:p.id,name:(p.code?p.code+' ':'')+p.name,customer:rentForm.customer.trim(),phone:rentForm.phone.trim(),qty:rentForm.qty,fee:p.price,deposit:p.deposit,method:rentForm.method,status:'out',hours:rentForm.hours,due:Date.now()+rentForm.hours*3600e3};
-      S.rentals.push(rec);save();closeSheet();render();openReceipt(rentRcpt(rec),true);break}
+      S.rentals.push(rec);save();Sync.costume(p,rec.id);closeSheet();render();if(!Sync.nextRent())openReceipt(rentRcpt(rec),true);break}
     case 'close': closeSheet(); break;
     case 'print': window.print(); break;
     case 'saverc': shareReceipt(false); break;
@@ -822,7 +827,7 @@ document.addEventListener('click',e=>{
       const r=S.rentals.find(x=>x.id===retForm.id);const dep=r.deposit*r.qty;
       r.status='returned';r.returnTime=Date.now();r.deduct=Math.min(dep,Number($('#rded').value)||0);r.refundMethod=retForm.method;
       const p=prod(r.pid);if(p)p.stock+=r.qty;
-      save();closeSheet();render();toast(`คืนมัดจำ ${baht(dep-r.deduct)} แล้ว`);break}
+      save();Sync.costume(p,r.id);closeSheet();render();toast(`คืนมัดจำ ${baht(dep-r.deduct)} แล้ว`);break}
     case 'saveppid': {const v=$('#ppid').value.replace(/\D/g,'');if(v.length<10){toast('ใส่เบอร์ 10 หลัก หรือเลขบัตร 13 หลัก');break}S.ppid=v;save();render();toast('บันทึกเบอร์พร้อมเพย์แล้ว');break}
     case 'reset': if(!resetArmed){resetArmed=true;render();setTimeout(()=>{resetArmed=false;if(view==='set')render()},4000)}else{resetArmed=false;S=sample();cart=[];save();render();toast('ใส่ข้อมูลตัวอย่างใหม่แล้ว')} break;
   }
@@ -852,7 +857,8 @@ function render(){
   $('#nametext').hidden=wide;
   $('#samplepill').hidden=!!S.live;
   $('#today').textContent=new Date().toLocaleDateString('th-TH',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
-  const v=(LOCKED_VIEWS.includes(view)&&isLocked())?renderLock():{sell:renderSell,rent:renderRent,stock:renderStock,sum:renderSum,set:renderSet}[view]();
+  if(view==='orders'&&!Sync.showTab())view='sell';
+  const v=(LOCKED_VIEWS.includes(view)&&isLocked())?renderLock():{sell:renderSell,orders:Sync.renderOrders,rent:renderRent,stock:renderStock,sum:renderSum,set:renderSet}[view]();
   $('#main').innerHTML=`<div class="view">${needBackup()?backupStrip():''}${v}</div>`;renderTabs();applySearch();
 }
 /* ---------- Countdown & alerts ---------- */
@@ -875,7 +881,7 @@ function tick(){
   if(el.dataset.k!==names){el.innerHTML=html;el.dataset.k=names}
 }
 setInterval(tick,1000);
-render();tick();
+render();tick();Sync.init();
 if('serviceWorker' in navigator){
   const hadController=!!navigator.serviceWorker.controller;let reloading=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadController&&!reloading){reloading=true;try{sessionStorage.setItem('justUpdated','1')}catch(e){}location.reload()}});
