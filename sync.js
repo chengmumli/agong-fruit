@@ -15,7 +15,7 @@ const Sync = (() => {
   st.outbox = st.outbox || []; st.remote = st.remote || {}; st.orders = st.orders || []; st.seen = st.seen || [];
   const keep = () => { try { localStorage.setItem(LK, JSON.stringify(st)) } catch (e) {} };
 
-  let net = {ok: null, at: 0, err: ''}, busy = false, n = 0, lastNag = 0, loginBusy = false, rejArmed = '';
+  let net = {ok: null, at: 0, err: ''}, busy = false, again = false, n = 0, lastNag = 0, loginBusy = false, rejArmed = '';
 
   const configured = () => !!(BASE && KEY);
   const enabled = () => configured() && st.on !== false;           // สวิตช์ในเครื่องนี้
@@ -51,12 +51,13 @@ const Sync = (() => {
   }
   async function login(email, password) {
     const d = await call('/auth/v1/token?grant_type=password', {method: 'POST', body: {email, password}, auth: false});
-    setSession(d); st.on = true; st.since = ''; keep();
+    setSession(d); st.on = true; st.since = ''; st.goodsSent = false; keep();
   }
 
   /* ---------- วนเช็กทุก 5 วินาที ---------- */
   async function poll(force) {
-    if (busy || !active() || (!force && document.hidden)) return;
+    if (busy) { if (force) again = true; return }
+    if (!active() || (!force && document.hidden)) return;
     busy = true;
     const before = JSON.stringify([st.orders.map(o => o.id), st.open]);
     try {
@@ -72,10 +73,12 @@ const Sync = (() => {
         if (s && s[0]) st.open = !!s[0].ordering_open;
       }
       net = {ok: true, at: Date.now(), err: ''};
+      if (!st.goodsSent) { st.goodsSent = true; keep(); goods(S.products) }  // ส่งสถานะของทุกชิ้นครั้งแรกหลังเข้าสู่ระบบ
     } catch (e) {
       net = {ok: false, at: net.at, err: e.name === 'AbortError' || e instanceof TypeError ? 'ไม่มีสัญญาณ' : String(e.message || e)};
     }
     n++; busy = false;
+    if (again) { again = false; setTimeout(() => poll(true), 300) }
     const fresh = st.orders.filter(o => !st.seen.includes(o.id));
     if (fresh.length) {
       st.seen = [...st.seen, ...fresh.map(o => o.id)].slice(-200);
@@ -100,6 +103,8 @@ const Sync = (() => {
           if (res === 'conflict') toast(`ชุด ${job.code} ถูกเช่าจากเครื่องอื่นอยู่แล้ว ตรวจสอบชุดอีกครั้ง`);
         } else if (job.t === 'order') {
           await call('/rest/v1/orders?id=eq.' + encodeURIComponent(job.id), {method: 'PATCH', body: {status: job.status, handled_at: new Date(job.at).toISOString()}, prefer: 'return=minimal'});
+        } else if (job.t === 'items') {
+          await call('/rest/v1/item_status?on_conflict=key', {method: 'POST', body: job.rows, prefer: 'resolution=merge-duplicates,return=minimal'});
         } else if (job.t === 'open') {
           await call('/rest/v1/shop_state?id=eq.1', {method: 'PATCH', body: {ordering_open: job.open}, prefer: 'return=minimal'});
         }
@@ -125,6 +130,14 @@ const Sync = (() => {
     if (!active() || !p || !p.code) return false;
     const r = st.remote[p.code]; if (!r || !r.out) return false;
     return !S.rentals.some(x => x.status === 'out' && (x.id === r.rental || x.pid === p.id));
+  }
+
+  /* ---------- สินค้าหมด (ไม่ใช่ชุดเช่า) ---------- */
+  // เรียกหลังขาย หรือแก้สต็อก: ให้หน้าเมนูโชว์ "สินค้าหมด" เมื่อสต็อกเหลือ 0
+  const itemKey = p => 'n:' + String(p.name || '').trim();
+  function goods(list) {
+    const rows = (Array.isArray(list) ? list : [list]).filter(p => p && p.name && !isRent(p.cat)).map(p => ({key: itemKey(p), is_out: !(p.stock > 0)}));
+    if (rows.length) queue({t: 'items', rows});
   }
 
   /* ---------- ออเดอร์ ---------- */
@@ -236,7 +249,7 @@ const Sync = (() => {
   }
 
   return {
-    active, panel, click, init, costume, busyElsewhere, renderOrders, nextRent,
+    active, panel, click, init, costume, goods, busyElsewhere, renderOrders, nextRent,
     showTab: () => active(),
     count: () => active() ? st.orders.length : 0,
   };

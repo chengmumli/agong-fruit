@@ -750,7 +750,7 @@ document.addEventListener('click',e=>{
   if(d.inc||d.dec){const id=d.inc||d.dec;const c=cart.find(x=>x.pid===id);const p=prod(id);
     if(d.inc&&c.qty<p.stock)c.qty++; if(d.dec)c.qty--; cart=cart.filter(x=>x.qty>0);
     render(); if($('#layer').innerHTML){cart.length?openCart():closeSheet()} return}
-  if(d.sinc||d.sdec){const p=prod(d.sinc||d.sdec);p.stock=Math.max(0,p.stock+(d.sinc?1:-1));save();render();return}
+  if(d.sinc||d.sdec){const p=prod(d.sinc||d.sdec);p.stock=Math.max(0,p.stock+(d.sinc?1:-1));save();Sync.goods(p);render();return}
   if(d.pay){pay.method=d.pay;checkoutSheet();return}
   if(d.recv){pay.received=String(d.recv);checkoutSheet();return}
   if(d.rpay){keepRentInputs();rentForm.method=d.rpay;rentSheet();return}
@@ -781,6 +781,7 @@ document.addEventListener('click',e=>{
       const rent=isRent(edForm.cat);
       const data={cat:edForm.cat,name,price,stock:Math.max(0,stock),deposit:rent?Number(edForm.deposit)||0:0,code:rent?(edForm.code||'').trim():'',img:edForm.img||''};
       if(edForm.id)Object.assign(prod(edForm.id),data);else S.products.push({id:uid(),...data});
+      Sync.goods(edForm.id?prod(edForm.id):S.products[S.products.length-1]);
       const ok=save();closeSheet();render();toast(ok?`บันทึก ${name} แล้ว`:'พื้นที่เก็บในเครื่องเต็ม ลองลบรูปที่ไม่ใช้ออก');break}
     case 'delprod':
       if(!delArmed){keepEd();delArmed=true;editSheet()}
@@ -791,7 +792,7 @@ document.addEventListener('click',e=>{
       const items=cart.map(c=>{const p=prod(c.pid);p.stock-=c.qty;return {pid:p.id,name:p.name,cat:p.cat,price:p.price,qty:c.qty}});
       const total=items.reduce((a,b)=>a+b.price*b.qty,0);
       const sale={id:uid(),no:nextNo(),time:Date.now(),items,total,method:pay.method,received:Number(pay.received)||total};
-      S.sales.push(sale);cart=[];save();closeSheet();render();openReceipt(saleRcpt(sale),true);break}
+      S.sales.push(sale);cart=[];save();Sync.goods(items.map(i=>prod(i.pid)));closeSheet();render();openReceipt(saleRcpt(sale),true);break}
     case 'rentpaid': {
       keepRentInputs();const p=prod(rentForm.pid);p.stock-=rentForm.qty;
       const rec={id:uid(),no:nextNo(),time:Date.now(),pid:p.id,name:(p.code?p.code+' ':'')+p.name,customer:rentForm.customer.trim(),phone:rentForm.phone.trim(),qty:rentForm.qty,fee:p.price,deposit:p.deposit,method:rentForm.method,status:'out',hours:rentForm.hours,due:Date.now()+rentForm.hours*3600e3};
