@@ -7,6 +7,7 @@
 <title>เมนู · สวนบ๊วยคุณพ่ออุหลง</title>
 <link rel="icon" href="../icons/icon-192.png">
 <link rel="apple-touch-icon" href="../icons/icon-180.png">
+<script src="../sync-config.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600&family=Prompt:wght@400;500&display=swap">
 <style>
@@ -82,6 +83,18 @@ section h2 small{font:400 13px var(--f-body);color:var(--muted)}
 .btn{flex:1;padding:13px;border-radius:12px;font:500 15px var(--f-head);background:var(--sunk)}
 .btn.primary{background:var(--green);color:#fff}
 .foot{text-align:center;color:var(--muted);font-size:12px;margin-top:28px}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);margin-top:10px}
+.fld input{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;font:16px var(--f-body);color:var(--ink);width:100%}
+.msgbox{border-radius:12px;padding:12px 14px;margin-top:12px;font-size:14.5px;text-align:center}
+.msgbox.err{background:var(--pink-soft);color:var(--pink-ink)}
+.msgbox.ok{background:var(--green-soft);color:var(--green)}
+.done{text-align:center;padding:8px 0}
+.done .big{font-size:44px;line-height:1}
+.done h3{margin-top:6px}
+.status{display:inline-block;margin-top:10px;padding:6px 14px;border-radius:99px;font:500 15px var(--f-head);background:var(--sunk)}
+.status.ok{background:var(--green-soft);color:var(--green)}
+.status.no{background:var(--pink-soft);color:var(--pink-ink)}
+.lastord{display:block;margin:0 12px 10px;padding:9px 14px;border-radius:12px;background:var(--green-soft);color:var(--green);font:500 14px var(--f-head);width:calc(100% - 24px);text-align:left}
 </style>
 </head>
 <body>
@@ -89,7 +102,7 @@ section h2 small{font:400 13px var(--f-body);color:var(--muted)}
   <button class="appback" id="appback" hidden onclick="history.length>1?history.back():location.href='../'">‹ กลับไปแอป</button>
   <div class="brand">
     <img src="logo.png" alt="สวนบ๊วยคุณพ่ออุหลง">
-    <div class="sub">เมนู · แตะเลือกแล้วโชว์ให้พนักงาน</div>
+    <div class="sub" id="sub">เมนู · แตะเลือกแล้วโชว์ให้พนักงาน</div>
     <div class="table" id="table" hidden></div>
   </div>
   <nav class="chips" id="chips"></nav>
@@ -103,9 +116,14 @@ section h2 small{font:400 13px var(--f-body);color:var(--muted)}
 if (navigator.standalone === true || matchMedia('(display-mode: standalone)').matches) document.getElementById('appback').hidden = false;
 /* ---------- ตั้งค่า ----------
    ข้อมูลเมนูอยู่ใน menu.json (ส่งออกจากแอป POS: ตั้งค่า → เมนูลูกค้า)
-   ขั้นต่อไป (สั่งเข้า POS): ตั้ง ORDER_URL เมื่อมีระบบซิงก์ แล้วปุ่ม "ส่งออเดอร์" จะโผล่ในหน้ารายการเอง
+   ระบบออนไลน์ (Supabase) ตั้งใน ../sync-config.js ถ้าตั้งไว้และร้านเปิดรับ จะมีปุ่ม "ส่งออเดอร์" และโชว์ชุดที่ถูกเช่าว่า "ไม่ว่าง"
+   ถ้าไม่ได้ตั้ง เน็ตหลุด หรือร้านปิดรับ จะกลับเป็นแบบเลือกแล้วโชว์หน้าจอให้พนักงาน
    QR เดิมใช้ได้ต่อ ไม่ต้องพิมพ์ใหม่ */
-const ORDER_URL = null;
+const CFG = window.SUANBUAY_SYNC || {};
+const API = String(CFG.url || '').replace(/\/+$/, ''), APIKEY = String(CFG.key || '');
+const ONLINE = !!(API && APIKEY);
+let canOrder = false, rentedCodes = null, sending = false, sendErr = '';
+const LAST_KEY = 'suanbuay-menu-last';
 const SEL_KEY = 'suanbuay-menu-sel';
 const params = new URLSearchParams(location.search);
 const TABLE = params.get('t') || params.get('table') || '';
@@ -115,7 +133,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const baht = n => '฿' + Number(n || 0).toLocaleString('th-TH');
 const imgSrc = s => !s ? '' : /^(data:|https?:|\.\.\/|\/)/.test(s) ? s : '../' + s;
 
-let M = {cats: [], items: []}, sel = {}, filter = 'all';
+let M = {cats: [], items: []}, M0 = null, sel = {}, filter = 'all';
 try { sel = JSON.parse(localStorage.getItem(SEL_KEY) || '{}') } catch (e) {}
 const saveSel = () => { try { localStorage.setItem(SEL_KEY, JSON.stringify(sel)) } catch (e) {} };
 const byId = id => M.items.find(i => i.id === id);
@@ -133,11 +151,108 @@ async function load() {
   }
   M.items = (M.items || []).filter(i => !i.hide);
   M.cats = (M.cats || []).filter(c => M.items.some(i => i.cat === c.id));
-  // ล้างรายการที่ไม่มีแล้ว
+  M.items.forEach(i => i.out0 = !!i.out);
+  if (TABLE) { $('#table').hidden = false; $('#table').textContent = 'โต๊ะ ' + TABLE }
+  applyLive();
+  live();
+}
+// ล้างรายการที่ไม่มีหรือไม่ว่างแล้ว + โชว์ชุดที่ถูกเช่า
+function applyLive() {
+  M.items.forEach(i => i.out = i.out0 || !!(rentedCodes && i.code && rentedCodes.has(i.code)));
   Object.keys(sel).forEach(id => { const it = byId(id); if (!it || it.out) delete sel[id] });
   saveSel();
-  if (TABLE) { $('#table').hidden = false; $('#table').textContent = 'โต๊ะ ' + TABLE }
+  $('#sub').textContent = canOrder ? 'เมนู · เลือกแล้วกดส่งออเดอร์ได้เลย' : 'เมนู · แตะเลือกแล้วโชว์ให้พนักงาน';
+  const open = !$('#ov').hidden;
   render();
+  const typing = document.activeElement && document.activeElement.tagName === 'INPUT';
+  if (open && $('#ov').dataset.v === 'list' && !typing) openList();
+}
+
+/* ---------- ระบบออนไลน์ ---------- */
+async function api(path, opt = {}) {
+  const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 10000);
+  try {
+    const r = await fetch(API + path, {method: opt.method || 'GET', signal: ctl.signal, cache: 'no-store',
+      headers: Object.assign({apikey: APIKEY, 'Content-Type': 'application/json'}, opt.prefer ? {Prefer: opt.prefer} : {}),
+      body: opt.body ? JSON.stringify(opt.body) : undefined});
+    const txt = await r.text(); let d = null; try { d = txt ? JSON.parse(txt) : null } catch (e) { d = txt }
+    if (!r.ok) { const e = new Error((d && d.message) || 'HTTP ' + r.status); e.status = r.status; throw e }
+    return d;
+  } finally { clearTimeout(to) }
+}
+async function live() {
+  if (!ONLINE) return;
+  try {
+    const [rows, shop] = await Promise.all([
+      api('/rest/v1/costume_status?is_out=eq.true&select=code'),
+      api('/rest/v1/shop_state?id=eq.1&select=ordering_open')]);
+    rentedCodes = new Set((rows || []).map(r => r.code));
+    canOrder = !!(shop && shop[0] && shop[0].ordering_open);
+  } catch (e) { canOrder = false }   // ต่อไม่ได้: กลับไปแบบโชว์พนักงาน (ชุดไม่ว่างใช้ข้อมูลล่าสุดที่มี)
+  applyLive();
+}
+const deviceId = () => { let d = localStorage.getItem('suanbuay-menu-dev'); if (!d) { d = rid(); try { localStorage.setItem('suanbuay-menu-dev', d) } catch (e) {} } return d };
+function rid() {
+  if (crypto.randomUUID) return crypto.randomUUID();
+  const b = crypto.getRandomValues(new Uint8Array(16)); b[6] = b[6] & 15 | 64; b[8] = b[8] & 63 | 128;
+  const h = [...b].map(x => x.toString(16).padStart(2, '0')).join('');
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+}
+async function sendOrder() {
+  if (sending) return;
+  const name = ($('#oname')?.value || '').trim(), note = ($('#onote')?.value || '').trim();
+  try { localStorage.setItem('suanbuay-menu-name', name) } catch (e) {}
+  if (!TABLE && !name) { sendErr = 'ใส่ชื่อเล่นหรือเลขโต๊ะ ให้พนักงานรู้ว่าเป็นของใคร'; openList(); return }
+  const items = Object.keys(sel).filter(byId).map(id => { const it = byId(id);
+    return {id: it.id, code: it.code || '', name: it.name, price: it.price || 0, qty: sel[id], rent: isRent(it)} });
+  if (!items.length) return;
+  const id = rid();
+  sending = true; sendErr = ''; openList();
+  try {
+    await api('/rest/v1/orders', {method: 'POST', prefer: 'return=minimal',
+      body: {id, table_no: TABLE.slice(0, 20), customer: name.slice(0, 40), note: note.slice(0, 200), items, device: deviceId()}});
+    const t = totals();
+    const last = {id, at: Date.now(), n: t.n, status: 'new', text: items.map(i => (i.code || i.name) + (i.qty > 1 ? ' ×' + i.qty : '')).join(', ')};
+    try { localStorage.setItem(LAST_KEY, JSON.stringify(last)) } catch (e) {}
+    sel = {}; saveSel(); sending = false; render(); showDone(last); watchStatus();
+  } catch (e) {
+    sending = false;
+    const m = String(e.message || '');
+    sendErr = /closed/.test(m) ? 'ตอนนี้ร้านปิดรับออเดอร์ผ่านเมนู กรุณาโชว์หน้าจอนี้ให้พนักงาน'
+      : /too many/.test(m) ? 'ส่งถี่เกินไป รอสักครู่แล้วลองใหม่ หรือโชว์หน้าจอนี้ให้พนักงาน'
+      : 'ส่งไม่สำเร็จ สัญญาณอาจอ่อน ลองกดส่งอีกครั้ง หรือโชว์หน้าจอนี้ให้พนักงาน';
+    if (/closed/.test(m)) { canOrder = false; applyLive() }
+    openList();
+  }
+}
+const lastOrder = () => { try { const l = JSON.parse(localStorage.getItem(LAST_KEY)); return l && Date.now() - l.at < 3 * 3600e3 ? l : null } catch (e) { return null } };
+const ST = {new: ['รอพนักงานยืนยัน…', ''], accepted: ['ร้านรับออเดอร์แล้ว ชำระเงินที่เคาน์เตอร์', 'ok'], rejected: ['ร้านไม่ได้รับออเดอร์นี้ กรุณาติดต่อพนักงาน', 'no']};
+function showDone(l) {
+  const [txt, cls] = ST[l.status] || ST.new;
+  $('#ov').dataset.v = 'done';
+  $('#ov').innerHTML = `<div class="sheet" role="dialog" aria-label="ส่งออเดอร์แล้ว"><div class="done">
+    <div class="big">${l.status === 'rejected' ? '🙏' : '🌸'}</div><h3>ส่งออเดอร์แล้ว${TABLE ? ' · โต๊ะ ' + esc(TABLE) : ''}</h3>
+    <p class="hint">${esc(l.text)}</p><div class="status ${cls}" id="ostatus">${txt}</div>
+    <p class="note">ถ้ารอนานหรือสัญญาณไม่ดี แจ้งพนักงานได้เลย</p></div>
+    <div class="btns"><button class="btn primary" data-close>กลับไปดูเมนู</button></div></div>`;
+  $('#ov').hidden = false;
+}
+let watchT = null;
+function watchStatus() {
+  clearTimeout(watchT);
+  const l = lastOrder(); if (!l || l.status !== 'new' || !ONLINE) { lastBar(); return }
+  if (Date.now() - l.at > 20 * 60e3) { lastBar(); return }
+  api('/rest/v1/rpc/order_status', {method: 'POST', body: {order_id: l.id}}).then(s => {
+    if (s && s !== l.status) { l.status = s; try { localStorage.setItem(LAST_KEY, JSON.stringify(l)) } catch (e) {}
+      const el = $('#ostatus'); if (el) { el.textContent = ST[s][0]; el.className = 'status ' + ST[s][1] } }
+  }).catch(() => {}).finally(() => { lastBar(); watchT = setTimeout(watchStatus, 5000) });
+}
+function lastBar() {
+  const l = lastOrder(), el = $('#lastord');
+  if (!l) { el && el.remove(); return }
+  const html = `ออเดอร์ล่าสุด: ${esc(ST[l.status] ? ST[l.status][0] : '')}`;
+  if (!el) { const b = document.createElement('button'); b.id = 'lastord'; b.className = 'lastord'; b.dataset.last = '1'; b.innerHTML = html; $('header').appendChild(b) }
+  else el.innerHTML = html;
 }
 
 function chips() {
@@ -190,19 +305,25 @@ function openList() {
   const rows = ids.map(id => { const it = byId(id), q = sel[id];
     const pic = it.img ? `<img src="${esc(imgSrc(it.img))}" alt="">` : '<div class="noimg">🌸</div>';
     return `<div class="row">${pic}<div class="t"><b>${esc(it.code || it.name)}</b><span>${it.code ? esc(it.name) + ' · ' : ''}${it.price > 0 ? baht(it.price) : 'สอบถามราคา'}</span></div><div class="q">×${q}</div><button class="x" data-del="${esc(id)}" aria-label="ลบ">×</button></div>` }).join('');
+  let savedName = ''; try { savedName = localStorage.getItem('suanbuay-menu-name') || '' } catch (e) {}
+  const nm = $('#oname') ? $('#oname').value : savedName, nt = $('#onote') ? $('#onote').value : '';
+  $('#ov').dataset.v = 'list';
   $('#ov').innerHTML = `<div class="sheet" role="dialog" aria-label="รายการที่เลือก">
     <h3>รายการที่เลือก${TABLE ? ' · โต๊ะ ' + esc(TABLE) : ''}</h3>
-    <p class="hint">โชว์หน้าจอนี้ให้พนักงานได้เลย</p>
+    <p class="hint">${canOrder ? 'ตรวจรายการแล้วกด "ส่งออเดอร์" พนักงานจะเห็นที่เคาน์เตอร์' : 'โชว์หน้าจอนี้ให้พนักงานได้เลย'}</p>
     <div class="list">${rows}</div>
     <div class="tot"><span>รวม ${t.n} รายการ</span><span>${t.sum ? baht(t.sum) + (t.ask ? ' + สอบถามราคา' : '') : 'สอบถามราคา'}</span></div>
     ${t.dep ? `<div class="tot dep"><span>มัดจำชุด (ได้คืนเมื่อคืนชุด)</span><span>${baht(t.dep)}</span></div>` : ''}
+    ${canOrder ? `<label class="fld">ชื่อเล่น${TABLE ? ' (ไม่ใส่ก็ได้)' : ' หรือเลขโต๊ะ'}<input id="oname" maxlength="40" autocomplete="nickname" value="${esc(nm)}"></label>
+      <label class="fld">หมายเหตุถึงร้าน (ไม่ใส่ก็ได้)<input id="onote" maxlength="200" value="${esc(nt)}"></label>` : ''}
+    ${sendErr ? `<div class="msgbox err">${esc(sendErr)}</div>` : ''}
     <div class="btns"><button class="btn" data-clear>ล้างรายการ</button>
-      ${ORDER_URL ? '<button class="btn primary" data-order>ส่งออเดอร์</button>' : ''}
-      <button class="btn primary" data-close>เลือกต่อ</button></div>
+      <button class="btn${canOrder ? '' : ' primary'}" data-close>เลือกต่อ</button></div>
+    ${canOrder ? `<div class="btns"><button class="btn primary" data-order ${sending ? 'disabled' : ''}>${sending ? 'กำลังส่ง…' : 'ส่งออเดอร์'}</button></div>` : ''}
     <p class="note">ชำระเงินที่เคาน์เตอร์ (เงินสด หรือ สแกนพร้อมเพย์)</p></div>`;
   $('#ov').hidden = false;
 }
-function closeList() { $('#ov').hidden = true; $('#ov').innerHTML = '' }
+function closeList() { $('#ov').hidden = true; $('#ov').innerHTML = ''; $('#ov').dataset.v = ''; sendErr = '' }
 
 let clearArmed = false;
 document.addEventListener('click', e => {
@@ -217,10 +338,13 @@ document.addEventListener('click', e => {
   if ('clear' in d) { if (!clearArmed) { clearArmed = true; b.textContent = 'แตะอีกครั้งเพื่อล้าง'; setTimeout(() => clearArmed = false, 3000); return }
     sel = {}; saveSel(); clearArmed = false; closeList(); render(); return }
   if ('close' in d) { closeList(); return }
-  if ('order' in d) { /* ขั้นที่ 2: ส่งออเดอร์เข้า POS ผ่านระบบซิงก์ */ return }
+  if ('order' in d) { sendOrder(); return }
+  if (d.last) { const l = lastOrder(); if (l) showDone(l); return }
 });
-$('#openList').addEventListener('click', openList);
-load();
+$('#openList').addEventListener('click', () => { sendErr = ''; openList() });
+load(); lastBar(); watchStatus();
+// เช็กชุดว่างและสถานะร้านทุก 30 วินาที และทุกครั้งที่กลับมาเปิดหน้านี้
+if (ONLINE) { setInterval(() => { if (!document.hidden) live() }, 30000); document.addEventListener('visibilitychange', () => { if (!document.hidden) { live(); watchStatus() } }) }
 </script>
 </body>
 </html>
