@@ -140,21 +140,34 @@ const byId = id => M.items.find(i => i.id === id);
 const isRent = it => !!(M.cats.find(c => c.id === it.cat) || {}).rent;
 const maxQty = it => it.max || (isRent(it) && it.code ? 1 : 99);
 
+// รายการสินค้า: ใช้ของสดจากแอป POS (Supabase) ก่อน ถ้าไม่ได้ใช้ menu.json แล้วค่อยใช้ที่จำไว้ในเครื่อง
+let catalogAt = '';
+async function fetchCatalog() {
+  if (!ONLINE) return null;
+  const rows = await api('/rest/v1/menu_catalog?id=eq.1&select=data,updated_at');
+  if (rows && rows[0] && rows[0].data && Array.isArray(rows[0].data.items)) { catalogAt = rows[0].updated_at; return rows[0].data }
+  return null;
+}
 async function load() {
-  try {
+  let d = null;
+  try { d = await fetchCatalog() } catch (e) {}
+  if (!d) try {
     const r = await fetch('menu.json', {cache: 'no-cache'});
-    if (!r.ok) throw 0;
-    M = await r.json();
-    try { localStorage.setItem('suanbuay-menu-data', JSON.stringify(M)) } catch (e) {}
-  } catch (e) {
-    try { M = JSON.parse(localStorage.getItem('suanbuay-menu-data')) || M } catch (e2) {}
-  }
+    if (r.ok) d = await r.json();
+  } catch (e) {}
+  if (d) { try { localStorage.setItem('suanbuay-menu-data', JSON.stringify(d)) } catch (e) {} }
+  else try { d = JSON.parse(localStorage.getItem('suanbuay-menu-data')) } catch (e2) {}
+  useData(d || M);
+  live();
+}
+function useData(d) {
+  M = d;
   M.items = (M.items || []).filter(i => !i.hide);
   M.cats = (M.cats || []).filter(c => M.items.some(i => i.cat === c.id));
   M.items.forEach(i => i.out0 = !!i.out);
   if (TABLE) { $('#table').hidden = false; $('#table').textContent = 'โต๊ะ ' + TABLE }
+  if (filter !== 'all' && !M.cats.some(c => c.id === filter)) filter = 'all';
   applyLive();
-  live();
 }
 // ล้างรายการที่ไม่มีหรือไม่ว่างแล้ว + โชว์ชุดที่ถูกเช่า
 function applyLive() {
@@ -191,6 +204,11 @@ async function live() {
     canOrder = !!(shop && shop[0] && shop[0].ordering_open);
   } catch (e) { canOrder = false }   // ต่อไม่ได้: กลับไปแบบโชว์พนักงาน (ชุดไม่ว่างใช้ข้อมูลล่าสุดที่มี)
   try { soldOut = new Set(((await api('/rest/v1/item_status?is_out=eq.true&select=key')) || []).map(r => r.key)) } catch (e) {}
+  // ร้านแก้สินค้า/หมวดในแอป POS: โหลดรายการใหม่ (เช็กแค่เวลาอัปเดต ประหยัดเน็ต)
+  try {
+    const t = await api('/rest/v1/menu_catalog?id=eq.1&select=updated_at');
+    if (t && t[0] && t[0].updated_at !== catalogAt) { const d = await fetchCatalog(); if (d) { try { localStorage.setItem('suanbuay-menu-data', JSON.stringify(d)) } catch (e) {} useData(d); return } }
+  } catch (e) {}
   applyLive();
 }
 const deviceId = () => { let d = localStorage.getItem('suanbuay-menu-dev'); if (!d) { d = rid(); try { localStorage.setItem('suanbuay-menu-dev', d) } catch (e) {} } return d };
