@@ -28,7 +28,7 @@
 - ถ้ายังไม่ได้ตั้งระบบออนไลน์ ลูกค้าเลือกแล้วโชว์หน้าจอให้พนักงาน (แบบเดิม)
 
 ## ระบบออนไลน์: ออเดอร์จากเมนู + ชุดไม่ว่าง (Supabase)
-- ตั้งค่าใน `sync-config.js` (Project URL + Publishable key เท่านั้น ห้ามใส่ secret key) เว้นว่าง = ทำงานแบบเดิม
+- ตั้งค่าใน `sync-config.js` และ `menu/sync-config.js` (ค่าเดียวกัน: Project URL + Publishable key เท่านั้น ห้ามใส่ secret key) เว้นว่าง = ทำงานแบบเดิม
 - ฐานข้อมูล: วาง `supabase/setup.sql` ใน Supabase → SQL Editor แล้วกด Run (รันซ้ำได้)
 - บัญชีร้าน: Supabase → Authentication → Users → Add user (อีเมล + รหัสผ่าน) และปิดการสมัครเอง (Allow new users to sign up = ปิด)
 - ในแอป POS: ตั้งค่า → ระบบออนไลน์ → เข้าสู่ระบบ ครั้งเดียวต่อเครื่อง จะมีแท็บ "ออเดอร์" มีเสียงเตือนเมื่อเปิดแอปค้างไว้

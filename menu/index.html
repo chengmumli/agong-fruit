@@ -7,7 +7,7 @@
 <title>เมนู · สวนบ๊วยคุณพ่ออุหลง</title>
 <link rel="icon" href="../icons/icon-192.png">
 <link rel="apple-touch-icon" href="../icons/icon-180.png">
-<script src="../sync-config.js"></script>
+<script src="sync-config.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600&family=Prompt:wght@400;500&display=swap">
 <style>
@@ -116,7 +116,7 @@ section h2 small{font:400 13px var(--f-body);color:var(--muted)}
 if (navigator.standalone === true || matchMedia('(display-mode: standalone)').matches) document.getElementById('appback').hidden = false;
 /* ---------- ตั้งค่า ----------
    ข้อมูลเมนูอยู่ใน menu.json (ส่งออกจากแอป POS: ตั้งค่า → เมนูลูกค้า)
-   ระบบออนไลน์ (Supabase) ตั้งใน ../sync-config.js ถ้าตั้งไว้และร้านเปิดรับ จะมีปุ่ม "ส่งออเดอร์" และโชว์ชุดที่ถูกเช่าว่า "ไม่ว่าง"
+   ระบบออนไลน์ (Supabase) ตั้งใน sync-config.js ในโฟลเดอร์นี้ ถ้าตั้งไว้และร้านเปิดรับ จะมีปุ่ม "ส่งออเดอร์" และโชว์ชุดที่ถูกเช่าว่า "ไม่ว่าง"
    ถ้าไม่ได้ตั้ง เน็ตหลุด หรือร้านปิดรับ จะกลับเป็นแบบเลือกแล้วโชว์หน้าจอให้พนักงาน
    QR เดิมใช้ได้ต่อ ไม่ต้องพิมพ์ใหม่ */
 const CFG = window.SUANBUAY_SYNC || {};
