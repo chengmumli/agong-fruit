@@ -4,5 +4,5 @@
 // ถ้าเว้นว่าง: POS และเมนูทำงานแบบเดิม (ไม่ส่งออเดอร์ ไม่ซิงก์)
 window.SUANBUAY_SYNC = {
   url: 'https://ozxnczmcxfkzcxehxbbl.supabase.co',
-  key: ''
+  key: 'sb_publishable_61mNtr7sdU8Lz14plyoQ3w_bbfnj3QS'
 };
