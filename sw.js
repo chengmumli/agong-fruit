@@ -1,6 +1,6 @@
 // แคชไฟล์แอปไว้ในเครื่อง ให้เปิดได้แม้ไม่มีเน็ต
 // เปลี่ยนเลขเวอร์ชันทุกครั้งที่อัปเดตไฟล์
-const CACHE = 'suanbuay-pos-v10';
+const CACHE = 'suanbuay-pos-v11';
 const ASSETS = ['./', 'index.html', 'qrcode.js', 'manifest.webmanifest',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
   // รูปชุดเช่า
@@ -20,6 +20,8 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  // หน้าเมนูลูกค้า (menu/) ไม่ใช่ตัวแอป POS: ให้โหลดจากเน็ตตามปกติ
+  if (url.origin === location.origin && url.pathname.includes('/menu/')) return;
   const isPage = req.mode === 'navigate' || (url.origin === location.origin && /\/(index\.html)?$/.test(url.pathname));
   if (isPage) {
     // หน้าแอป: มีเน็ตโหลดของใหม่ก่อน (รอไม่เกิน 4 วินาที) ไม่มีเน็ตใช้ของในเครื่อง

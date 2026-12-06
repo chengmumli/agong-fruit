@@ -93,7 +93,7 @@ button.tx{border:0;border-bottom:1px solid var(--line);background:none;width:100
 .noimg{background:var(--sunk);display:grid;place-items:center;color:var(--muted);font-size:13px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
-label.btn{display:block;text-align:center}
+label.btn,a.btn{text-decoration:none;color:inherit;display:block;text-align:center}
 .catrow{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:10px;align-items:center}
 .catrow .dot{width:10px;height:10px;border-radius:50%}
 .catrow input{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 12px;font-size:16px;color:var(--ink);width:100%}
@@ -529,6 +529,12 @@ function renderSet(){
       ${c.id==='rent'?'<span class="note">มีมัดจำ</span>':c.rent&&n?'<span class="note">มีมัดจำ</span>':`<button class="btn ghost sm" data-delcat="${c.id}" ${n?'disabled title="ย้ายหรือลบสินค้าในหมวดนี้ก่อน"':''}>ลบ</button>`}</div>`}).join('')}
     <p class="note" style="margin:0">แก้ชื่อแล้วกดบันทึก ลบหมวดได้เมื่อไม่มีสินค้าในหมวดนั้น หมวดเช่าชุดเปลี่ยนชื่อได้แต่ลบไม่ได้ เพราะใช้คิดมัดจำ</p>
     <button class="btn primary" data-act="savecats">บันทึกชื่อหมวด</button></div>
+  <div class="panel stack"><h2>เมนูลูกค้า (สแกน QR)</h2>
+    <p class="note" style="margin:0">ลูกค้าสแกน QR ที่โต๊ะ ดูรูป ราคา แล้วเลือกรายการโชว์พนักงาน เมนูใช้สินค้า ราคา และรูปจากแอปนี้</p>
+    <a class="btn ghost" href="menu/" target="_blank" rel="noopener">เปิดดูหน้าเมนู</a>
+    <a class="btn ghost" href="menu/qr.html" target="_blank" rel="noopener">QR สำหรับพิมพ์ติดโต๊ะ</a>
+    <button class="btn primary" data-act="exportmenu">ส่งออกไฟล์เมนู (menu.json)</button>
+    <p class="note" style="margin:0">แก้ราคาหรือรูปแล้ว กดส่งออกไฟล์เมนู แล้ว<a href="https://github.com/chengmumli/suanbuay-pos/upload/main/menu" target="_blank" rel="noopener">อัปโหลดทับในโฟลเดอร์ menu บน GitHub</a> หรือส่งไฟล์ให้ Claude อัปเดตให้ ประมาณ 1–2 นาทีเมนูจะเปลี่ยน</p></div>
   <div class="panel stack"><h2>สำรองข้อมูล</h2>
     <p class="note" style="margin:0">สำรองล่าสุด: ${S.lastBackup?dt(S.lastBackup):'ยังไม่เคย'} · ใช้พื้นที่ ${storageUsed()} แนะนำสำรองทุกสัปดาห์ เก็บไว้ใน Files, LINE หรืออีเมล</p>
     <button class="btn primary" data-act="exportjson">สำรองข้อมูลทั้งหมด (ไฟล์สำรอง)</button>
@@ -688,6 +694,11 @@ function salesCsv(){
   });
   return rows.map(r=>r.map(csvq).join(',')).join('\r\n');
 }
+function menuData(){
+  // ข้อมูลสำหรับเมนูลูกค้า (menu/menu.json) ไม่มียอดขายหรือข้อมูลลูกค้า
+  const items=S.products.map(p=>({id:p.code||p.id,cat:p.cat,name:p.name,code:p.code||'',price:Number(p.price)||0,deposit:isRent(p.cat)?Number(p.deposit)||0:0,img:p.img||''}));
+  return {v:1,updated:dayKey(new Date()),shop:'สวนบ๊วยคุณพ่ออุหลง',cats:S.cats.map(c=>({id:c.id,name:c.name,rent:isRent(c.id)})),items};
+}
 async function shareOrDownload(file){
   try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return true}}catch(e){if(e&&e.name==='AbortError')return false}
   try{const u=URL.createObjectURL(file);const a=document.createElement('a');a.href=u;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return true}catch(e){toast('บันทึกไฟล์ไม่ได้ในหน้านี้');return false}
@@ -803,6 +814,7 @@ document.addEventListener('click',e=>{
     case 'dtoday': sumDay=null;render();break;
     case 'exportjson': {const name=`สำรอง-POS-สวนบ๊วย-${dayKey(new Date())}.json`;
       shareOrDownload(new File([JSON.stringify({app:'suanbuay-pos',v:1,exported:Date.now(),data:S})],name,{type:'application/json'})).then(ok=>{if(ok){S.lastBackup=Date.now();save();render()}});break}
+    case 'exportmenu': shareOrDownload(new File([JSON.stringify(menuData(),null,1)],'menu.json',{type:'application/json'}));break;
     case 'exportcsv': shareOrDownload(new File(['\ufeff'+salesCsv()],`ยอดขาย-สวนบ๊วย-${dayKey(new Date())}.csv`,{type:'text/csv'}));break;
     case 'doimport': if(pendingImport){S=pendingImport;pendingImport=null;cart=[];save();closeSheet();render();toast('นำข้อมูลกลับแล้ว')} break;
     case 'savecats': keepCatNames();save();render();toast('บันทึกชื่อหมวดแล้ว');break;
