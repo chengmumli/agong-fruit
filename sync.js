@@ -51,7 +51,7 @@ const Sync = (() => {
   }
   async function login(email, password) {
     const d = await call('/auth/v1/token?grant_type=password', {method: 'POST', body: {email, password}, auth: false});
-    setSession(d); st.on = true; st.since = ''; st.goodsSent = false; keep();
+    setSession(d); st.on = true; st.since = ''; st.goodsSent = false; st.menuMain = null; st.menuHash = ''; keep();
   }
 
   /* ---------- วนเช็กทุก 5 วินาที ---------- */
@@ -73,6 +73,10 @@ const Sync = (() => {
         if (s && s[0]) st.open = !!s[0].ordering_open;
       }
       net = {ok: true, at: Date.now(), err: ''};
+      if (st.menuMain == null) {   // เครื่องแรกที่เข้าสู่ระบบ (ยังไม่มีเมนูบนระบบ) เป็นเครื่องอัปเดตเมนู
+        const m = await call('/rest/v1/menu_catalog?id=eq.1&select=updated_at');
+        st.menuMain = !(m && m.length); keep(); menuTouch(0);
+      }
       if (!st.goodsSent) { st.goodsSent = true; keep(); goods(S.products) }  // ส่งสถานะของทุกชิ้นครั้งแรกหลังเข้าสู่ระบบ
     } catch (e) {
       net = {ok: false, at: net.at, err: e.name === 'AbortError' || e instanceof TypeError ? 'ไม่มีสัญญาณ' : String(e.message || e)};
@@ -105,6 +109,12 @@ const Sync = (() => {
           await call('/rest/v1/orders?id=eq.' + encodeURIComponent(job.id), {method: 'PATCH', body: {status: job.status, handled_at: new Date(job.at).toISOString()}, prefer: 'return=minimal'});
         } else if (job.t === 'items') {
           await call('/rest/v1/item_status?on_conflict=key', {method: 'POST', body: job.rows, prefer: 'resolution=merge-duplicates,return=minimal'});
+        } else if (job.t === 'menu') {
+          const data = menuData(), h = hash(JSON.stringify(data));
+          if (h !== st.menuHash) {
+            await call('/rest/v1/menu_catalog?on_conflict=id', {method: 'POST', body: {id: 1, data}, prefer: 'resolution=merge-duplicates,return=minimal'});
+            st.menuHash = h; keep();
+          }
         } else if (job.t === 'open') {
           await call('/rest/v1/shop_state?id=eq.1', {method: 'PATCH', body: {ordering_open: job.open}, prefer: 'return=minimal'});
         }
@@ -138,6 +148,19 @@ const Sync = (() => {
   function goods(list) {
     const rows = (Array.isArray(list) ? list : [list]).filter(p => p && p.name && !isRent(p.cat)).map(p => ({key: itemKey(p), is_out: !(p.stock > 0)}));
     if (rows.length) queue({t: 'items', rows});
+  }
+
+  /* ---------- รายการสินค้าในเมนูลูกค้า ---------- */
+  // เรียกทุกครั้งที่บันทึกข้อมูล: ถ้าสินค้า/หมวด/ราคา/รูปเปลี่ยน จะส่งรายการใหม่ให้เมนู (เฉพาะเครื่องที่ตั้งเป็นเครื่องอัปเดตเมนู)
+  function hash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) } return (h >>> 0).toString(36) + ':' + str.length }
+  let menuT = null;
+  function menuTouch(delay = 1500) {
+    if (!enabled() || !st.menuMain) return;
+    clearTimeout(menuT);
+    menuT = setTimeout(() => {
+      try { if (hash(JSON.stringify(menuData())) === st.menuHash) return } catch (e) { return }
+      if (!st.outbox.some(j => j.t === 'menu')) queue({t: 'menu'});
+    }, delay);
   }
 
   /* ---------- ออเดอร์ ---------- */
@@ -218,6 +241,8 @@ const Sync = (() => {
       <p class="note" style="margin:0">ปิดแล้วเครื่องนี้กลับไปทำงานแบบเดิม (ขายได้ปกติ ไม่รับออเดอร์ ไม่ส่งสถานะชุด) เปิดใหม่ได้ทุกเมื่อ ยอดขายยังเก็บในเครื่องเหมือนเดิม</p>
       ${enabled() ? `<div class="kv" style="align-items:center"><span>รับออเดอร์จากเมนูลูกค้า (ทั้งร้าน)</span><button class="btn ${st.open !== false ? 'primary' : 'ghost'} sm" data-act="syncopen">${st.open !== false ? 'เปิดรับอยู่' : 'ปิดรับอยู่'}</button></div>
       <p class="note" style="margin:0">ปิดรับแล้ว เมนูลูกค้าจะกลับไปเป็นแบบเลือกแล้วโชว์หน้าจอให้พนักงาน</p>` : ''}
+      ${enabled() ? `<div class="kv" style="align-items:center"><span>ใช้เครื่องนี้อัปเดตเมนูลูกค้า</span><button class="btn ${st.menuMain ? 'primary' : 'ghost'} sm" data-act="syncmenu">${st.menuMain ? 'เปิดอยู่' : 'ปิดอยู่'}</button></div>
+      <p class="note" style="margin:0">เพิ่ม แก้ ลบสินค้าหรือหมวดในเครื่องนี้ เมนูลูกค้าจะเปลี่ยนตามเองใน 1 นาที ควรเปิดเครื่องเดียว (เครื่องที่ใช้แก้สินค้า) เพราะแต่ละเครื่องยังมีรายการสินค้าของตัวเอง</p>` : ''}
       <button class="btn ghost" data-act="synclogout">ออกจากระบบในเครื่องนี้</button></div>`;
   }
 
@@ -233,6 +258,7 @@ const Sync = (() => {
           .catch(e => { loginBusy = false; net.err = e.status === 400 ? 'อีเมลหรือรหัสผ่านไม่ถูกต้อง' : e instanceof TypeError || e.name === 'AbortError' ? 'ไม่มีสัญญาณ ลองใหม่อีกครั้ง' : String(e.message); render() });
         return true;
       }
+      case 'syncmenu': st.menuMain = !st.menuMain; keep(); render(); if (st.menuMain) { st.menuHash = ''; menuTouch(0); toast('เครื่องนี้จะอัปเดตเมนูลูกค้า') } return true;
       case 'synclogout': st.session = null; st.orders = []; keep(); render(); toast('ออกจากระบบแล้ว'); return true;
       case 'syncon': st.on = !enabled(); keep(); if (!enabled() && view === 'orders') view = 'sell'; render(); if (enabled()) poll(true); return true;
       case 'syncopen': st.open = st.open === false; keep(); queue({t: 'open', open: st.open}); refresh(); toast(st.open ? 'เปิดรับออเดอร์จากเมนูแล้ว' : 'ปิดรับออเดอร์จากเมนูแล้ว'); return true;
@@ -249,7 +275,7 @@ const Sync = (() => {
   }
 
   return {
-    active, panel, click, init, costume, goods, busyElsewhere, renderOrders, nextRent,
+    active, panel, click, init, costume, goods, menuTouch, busyElsewhere, renderOrders, nextRent,
     showTab: () => active(),
     count: () => active() ? st.orders.length : 0,
   };

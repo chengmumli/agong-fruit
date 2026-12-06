@@ -96,6 +96,11 @@ button.tx{border:0;border-bottom:1px solid var(--line);background:none;width:100
 label.btn,a.btn{text-decoration:none;color:inherit;display:block;text-align:center}
 .catrow{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:10px;align-items:center}
 .catrow .dot{width:10px;height:10px;border-radius:50%}
+.catrow2{row-gap:4px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.catmeta{grid-column:2/4;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chiptog{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:4px 10px;font-size:13px;color:var(--ink)}
+.chiptog[aria-pressed="true"]{border-color:var(--plum);background:var(--plum-soft);color:var(--plum);font-weight:600}
+.chiptog:disabled{opacity:.6}
 .catrow input{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 12px;font-size:16px;color:var(--ink);width:100%}
 .btn.sm{padding:8px 12px;font-weight:500}
 .alert{position:fixed;z-index:25;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 74px);max-width:520px;margin:0 auto;background:var(--warn);color:var(--on-warn);border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgb(0 0 0 / .25)}
@@ -289,7 +294,7 @@ function sample(){
   return {products:P,sales,rentals,ppid:'0812345678'};
 }
 function load(){try{const s=localStorage.getItem(KEY);if(s)return JSON.parse(s)}catch(e){}return {products:[],sales:[],rentals:[],ppid:'0812345678',live:true,cats:[]}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));Sync.menuTouch();return true}catch(e){return false}}
 let S = load();
 /* ---------- สินค้าร้าน (ใส่ให้อัตโนมัติ) ---------- */
 const SEED_V=1;
@@ -451,7 +456,7 @@ function applySearch(){
 }
 /* ---------- Stock ---------- */
 function renderStock(){
-  return `<div class="panel"><div class="panelhd"><h2 style="margin:0">สินค้าและสต็อก</h2><button class="btn primary" data-act="newprod">+ เพิ่มสินค้า</button></div>${searchBox('ค้นหาสินค้าในสต็อก')}<div class="empty" id="noresult" hidden></div>${Object.entries(CATS).map(([k,c])=>`<div class="stockgroup"><h3>${c.name}</h3>${S.products.filter(p=>p.cat===k).map(p=>
+  return `<div class="panel"><div class="panelhd"><h2 style="margin:0">สินค้าและสต็อก</h2><span style="display:flex;gap:8px"><button class="btn ghost" data-act="cats">หมวด</button><button class="btn primary" data-act="newprod">+ เพิ่มสินค้า</button></span></div>${searchBox('ค้นหาสินค้าในสต็อก')}<div class="empty" id="noresult" hidden></div>${Object.entries(CATS).map(([k,c])=>`<div class="stockgroup"><h3>${c.name}</h3>${S.products.filter(p=>p.cat===k).map(p=>
     `<div class="stockrow" data-q="${esc(qKey(p))}"><span class="th" style="--c:${c.color}">${p.img?`<img src="${p.img}" alt="">`:''}</span><button class="editbtn" data-edit="${p.id}"><div>${p.code?esc(p.code)+' ':''}${esc(p.name)}</div><div class="sub num">${baht(p.price)}${p.deposit?` · มัดจำ ${baht(p.deposit)}`:''} · <span style="color:var(--plum)">แก้ไข</span></div></button>
     <div class="step"><button data-sdec="${p.id}" aria-label="ลดสต็อก">−</button><span class="num" style="min-width:34px;${p.stock<=3?'color:var(--warn);font-weight:600':''}">${p.stock}</span><button data-sinc="${p.id}" aria-label="เพิ่มสต็อก">+</button></div></div>`).join('')}</div>`).join('')}
   <p class="note">แตะชื่อสินค้าเพื่อใส่รูป แก้ราคา หรือลบสินค้า ขายแล้วระบบตัดสต็อกให้เอง ปุ่ม + − ใช้ตอนเติมของหรือนับของจริงไม่ตรง ชุดเช่าจะนับเฉพาะชุดที่ว่างอยู่</p></div>`;
@@ -527,18 +532,15 @@ function renderSet(){
     <label class="f">เวลาเช่าเริ่มต้น (ชั่วโมง)<input id="rhours" inputmode="decimal" value="${esc(S.rentHours)}"></label>
     <p class="note" style="margin:0">ตอนเช่าเปลี่ยนเวลาเป็นรายคนได้ พอครบเวลาจะมีแถบแจ้งเตือนพร้อมเสียง</p>
     <button class="btn primary" data-act="saverh">บันทึกเวลาเช่า</button></div>
-  <div class="panel stack"><div class="panelhd"><h2 style="margin:0">หมวดสินค้า</h2><button class="btn ghost" data-act="addcat">+ เพิ่มหมวด</button></div>
-    ${S.cats.map(c=>{const n=S.products.filter(p=>p.cat===c.id).length;return `<div class="catrow"><span class="dot" style="background:${c.color}"></span>
-      <input id="cat-${c.id}" value="${esc(c.name)}" aria-label="ชื่อหมวด" autocomplete="off">
-      ${c.id==='rent'?'<span class="note">มีมัดจำ</span>':c.rent&&n?'<span class="note">มีมัดจำ</span>':`<button class="btn ghost sm" data-delcat="${c.id}" ${n?'disabled title="ย้ายหรือลบสินค้าในหมวดนี้ก่อน"':''}>ลบ</button>`}</div>`}).join('')}
-    <p class="note" style="margin:0">แก้ชื่อแล้วกดบันทึก ลบหมวดได้เมื่อไม่มีสินค้าในหมวดนั้น หมวดเช่าชุดเปลี่ยนชื่อได้แต่ลบไม่ได้ เพราะใช้คิดมัดจำ</p>
-    <button class="btn primary" data-act="savecats">บันทึกชื่อหมวด</button></div>
+  <div class="panel stack"><h2>หมวดสินค้า</h2>
+    <p class="note" style="margin:0">มี ${S.cats.length} หมวด: ${S.cats.map(c=>esc(c.name)).join(', ')}</p>
+    <button class="btn primary" data-act="cats">จัดการหมวด (เพิ่ม แก้ชื่อ ลบ)</button></div>
   <div class="panel stack"><h2>เมนูลูกค้า (สแกน QR)</h2>
     <p class="note" style="margin:0">ลูกค้าสแกน QR ที่โต๊ะ ดูรูป ราคา แล้วเลือกรายการโชว์พนักงาน เมนูใช้สินค้า ราคา และรูปจากแอปนี้ ลิงก์ที่ลูกค้าเห็นคือ suanbuay-ulong.pages.dev/menu/</p>
     <a class="btn ghost" href="https://suanbuay-ulong.pages.dev/menu/" target="_blank" rel="noopener">เปิดดูหน้าเมนู</a>
     <a class="btn ghost" href="menu/qr.html" target="_blank" rel="noopener">QR สำหรับพิมพ์ติดโต๊ะ</a>
     <button class="btn primary" data-act="exportmenu">ส่งออกไฟล์เมนู (menu.json)</button>
-    <p class="note" style="margin:0">แก้ราคาหรือรูปแล้ว กดส่งออกไฟล์เมนู แล้ว<a href="https://github.com/chengmumli/suanbuay-pos/upload/main/menu" target="_blank" rel="noopener">อัปโหลดทับในโฟลเดอร์ menu บน GitHub</a> หรือส่งไฟล์ให้ Claude อัปเดตให้ ประมาณ 1–2 นาทีเมนูจะเปลี่ยน</p></div>
+    <p class="note" style="margin:0">ถ้าเข้าสู่ระบบออนไลน์และเปิด "ใช้เครื่องนี้อัปเดตเมนูลูกค้า" ไว้ เมนูจะเปลี่ยนตามแอปนี้เอง ไม่ต้องส่งออกไฟล์ ถ้าไม่ได้ใช้ระบบออนไลน์: แก้ราคาหรือรูปแล้ว กดส่งออกไฟล์เมนู แล้ว<a href="https://github.com/chengmumli/suanbuay-pos/upload/main/menu" target="_blank" rel="noopener">อัปโหลดทับในโฟลเดอร์ menu บน GitHub</a> หรือส่งไฟล์ให้ Claude อัปเดตให้ ประมาณ 1–2 นาทีเมนูจะเปลี่ยน</p></div>
   <div class="panel stack"><h2>สำรองข้อมูล</h2>
     <p class="note" style="margin:0">สำรองล่าสุด: ${S.lastBackup?dt(S.lastBackup):'ยังไม่เคย'} · ใช้พื้นที่ ${storageUsed()} แนะนำสำรองทุกสัปดาห์ เก็บไว้ใน Files, LINE หรืออีเมล</p>
     <button class="btn primary" data-act="exportjson">สำรองข้อมูลทั้งหมด (ไฟล์สำรอง)</button>
@@ -605,6 +607,26 @@ function editSheet(){
     ${isNew?'':`<button class="btn ghost block" data-act="delprod">${delArmed?'แตะอีกครั้งเพื่อลบสินค้านี้':'ลบสินค้า'}</button>`}
   </div>`);
 }
+let catDel=null;
+function catSheet(){
+  openSheet(head('หมวดสินค้า','แก้ชื่อแล้วกดบันทึก เปิด "เช่า" สำหรับหมวดที่เก็บมัดจำ')+`<div class="stack">
+    ${S.cats.map(c=>{const n=S.products.filter(p=>p.cat===c.id).length,rent=isRent(c.id);return `<div class="catrow catrow2"><span class="dot" style="background:${c.color}"></span>
+      <input id="cat-${c.id}" value="${esc(c.name)}" aria-label="ชื่อหมวด" autocomplete="off">
+      <button class="btn ghost sm" data-delcat="${c.id}" ${S.cats.length<=1?'disabled':''}>ลบ</button>
+      <div class="catmeta"><span class="note">${n} รายการ</span><button class="chiptog" data-catrent="${c.id}" aria-pressed="${rent}" ${c.id==='rent'?'disabled':''}>${rent?'✓ ':''}หมวดเช่า (มีมัดจำ)</button></div></div>`}).join('')}
+    <button class="btn ghost" data-act="addcat">+ เพิ่มหมวด</button>
+    <button class="btn primary block" data-act="savecats">บันทึก</button></div>`);
+}
+function delCatSheet(){
+  const c=S.cats.find(x=>x.id===catDel.id);if(!c){catSheet();return}
+  const ps=S.products.filter(p=>p.cat===c.id),others=S.cats.filter(x=>x.id!==c.id);
+  openSheet(head('ลบหมวด '+esc(c.name),`มีสินค้า ${ps.length} รายการ`)+`<div class="stack">
+    <span class="note">ย้ายสินค้าไปหมวด</span><div class="hours">${others.map(o=>`<button data-catmove="${o.id}" aria-pressed="${catDel.to===o.id}">${esc(o.name)}</button>`).join('')}</div>
+    <button class="btn primary block" data-act="catmovedel" ${catDel.to?'':'disabled'}>ย้ายสินค้าแล้วลบหมวด</button>
+    <button class="btn ghost block" data-act="catwipe">${catDel.armed?`แตะอีกครั้งเพื่อยืนยัน ลบสินค้า ${ps.length} รายการ`:'ลบหมวดพร้อมสินค้าทั้งหมด'}</button>
+    <button class="btn ghost block" data-act="cats">กลับ</button></div>`);
+}
+function dropCat(id){S.cats=S.cats.filter(c=>c.id!==id);if(filter===id)filter="all";save();render();catSheet()}
 function keepCatNames(){(S.cats||[]).forEach(c=>{const el=document.getElementById('cat-'+c.id);if(el&&el.value.trim())c.name=el.value.trim()})}
 function keepEd(){[['ename','name'],['eprice','price'],['estock','stock'],['edep','deposit'],['ecode','code']].forEach(([id,k])=>{const el=document.getElementById(id);if(el)edForm[k]=el.value})}
 document.addEventListener('change',e=>{
@@ -766,7 +788,11 @@ document.addEventListener('click',e=>{
     return}
   if(d.dshift){const cur=parseDay(sumDay||dayKey(new Date()));cur.setDate(cur.getDate()+Number(d.dshift));const k=dayKey(cur);sumDay=k>=dayKey(new Date())?null:k;render();return}
   if(d.bkh){if(d.bkh==='off')S.backupRemind=false;else{S.backupRemind=true;S.backupHour=Number(d.bkh)}save();render();return}
-  if(d.delcat){if(S.products.some(p=>p.cat===d.delcat)){toast('ย้ายหรือลบสินค้าในหมวดนี้ก่อน');return}keepCatNames();S.cats=S.cats.filter(c=>c.id!==d.delcat);if(filter===d.delcat)filter='all';save();render();toast('ลบหมวดแล้ว');return}
+  if(d.delcat){keepCatNames();if(S.cats.length<=1){toast('ต้องมีอย่างน้อย 1 หมวด');return}
+    if(!S.products.some(p=>p.cat===d.delcat)){dropCat(d.delcat);toast('ลบหมวดแล้ว');return}
+    catDel={id:d.delcat,to:'',armed:false};delCatSheet();return}
+  if(d.catrent){keepCatNames();const c=S.cats.find(x=>x.id===d.catrent);if(c&&c.id!=='rent'){c.rent=!c.rent;save();syncCats();render();catSheet()}return}
+  if(d.catmove){catDel.to=d.catmove;catDel.armed=false;delCatSheet();return}
   if(d.edit){edForm={...prod(d.edit)};delArmed=false;editSheet();return}
   if(d.ecat){keepEd();edForm.cat=d.ecat;editSheet();return}
   if(d.return){const r=S.rentals.find(x=>x.id===d.return);retForm={id:r.id,deduct:'',method:r.method==='pp'?'pp':'cash'};returnSheet();return}
@@ -801,7 +827,14 @@ document.addEventListener('click',e=>{
     case 'print': window.print(); break;
     case 'saverc': shareReceipt(false); break;
     case 'autosave': S.autoSave=S.autoSave===false;save();render();break;
-    case 'addcat': keepCatNames();{const id='c'+uid();S.cats.push({id,name:'หมวดใหม่',color:PALETTE[(S.cats.length-4+PALETTE.length*2)%PALETTE.length]});save();render();setTimeout(()=>{const el=document.getElementById('cat-'+id);if(el){el.focus();el.select()}},0)} break;
+    case 'cats': catSheet(); break;
+    case 'catmovedel': {const id=catDel.id,to=catDel.to;if(!to)break;const n=S.products.filter(p=>p.cat===id).length;
+      S.products.forEach(p=>{if(p.cat===id)p.cat=to});dropCat(id);toast(`ย้ายสินค้า ${n} รายการ แล้วลบหมวด`);break}
+    case 'catwipe': {const id=catDel.id;const ps=S.products.filter(p=>p.cat===id),ids=new Set(ps.map(p=>p.id));
+      if(S.rentals.some(r=>r.status==='out'&&ids.has(r.pid))){toast('มีชุดในหมวดนี้กำลังถูกเช่าอยู่ คืนชุดก่อน');break}
+      if(!catDel.armed){catDel.armed=true;delCatSheet();break}
+      S.products=S.products.filter(p=>!ids.has(p.id));cart=cart.filter(c=>!ids.has(c.pid));dropCat(id);toast(`ลบหมวดและสินค้า ${ps.length} รายการแล้ว`);break}
+    case 'addcat': keepCatNames();{const id='c'+uid();S.cats.push({id,name:'หมวดใหม่',color:PALETTE[(S.cats.length-4+PALETTE.length*2)%PALETTE.length]});save();render();catSheet();setTimeout(()=>{const el=document.getElementById('cat-'+id);if(el){el.focus();el.select()}},0)} break;
     case 'saverh': {const v=Number($('#rhours').value);if(!(v>0&&v<=24)){toast('ใส่ชั่วโมงระหว่าง 0.5 ถึง 24');break}S.rentHours=v;save();toast(`ตั้งเวลาเช่าเริ่มต้น ${v} ชม. แล้ว`);break}
     case 'dismiss': dismissed=new Set(overdueIds());$('#alert')?.remove();break;
     case 'gorent': dismissed=new Set(overdueIds());$('#alert')?.remove();view='rent';render();break;
@@ -823,7 +856,7 @@ document.addEventListener('click',e=>{
     case 'exportmenu': shareOrDownload(new File([JSON.stringify(menuData(),null,1)],'menu.json',{type:'application/json'}));break;
     case 'exportcsv': shareOrDownload(new File(['\ufeff'+salesCsv()],`ยอดขาย-สวนบ๊วย-${dayKey(new Date())}.csv`,{type:'text/csv'}));break;
     case 'doimport': if(pendingImport){S=pendingImport;pendingImport=null;cart=[];save();closeSheet();render();toast('นำข้อมูลกลับแล้ว')} break;
-    case 'savecats': keepCatNames();save();render();toast('บันทึกชื่อหมวดแล้ว');break;
+    case 'savecats': keepCatNames();save();closeSheet();render();toast('บันทึกหมวดแล้ว');break;
     case 'returned': {
       const r=S.rentals.find(x=>x.id===retForm.id);const dep=r.deposit*r.qty;
       r.status='returned';r.returnTime=Date.now();r.deduct=Math.min(dep,Number($('#rded').value)||0);r.refundMethod=retForm.method;
