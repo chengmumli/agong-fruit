@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#4F7A3A">
+<script>try{var t=localStorage.getItem('agong-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -84,7 +85,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
 .rcpt{background:var(--sunk);border-radius:12px;padding:12px;display:flex;justify-content:center}
 .rcpt img{width:100%;max-width:300px;box-shadow:0 2px 10px rgb(0 0 0 / .15);-webkit-touch-callout:default}
 button.tx{border:0;border-bottom:1px solid var(--line);background:none;width:100%;text-align:left;color:inherit}
-.prod .ph{display:block;width:calc(100% + 24px);max-width:none;margin:-12px -12px 4px;aspect-ratio:4/3;object-fit:contain;background:#F1EADF}
+.prod .ph{display:block;width:calc(100% + 24px);max-width:none;margin:-12px -12px 4px;aspect-ratio:4/3;object-fit:contain;background:var(--sunk)}
 .editbtn{border:0;background:none;text-align:left;padding:0;min-width:0}
 .th{width:40px;height:40px;border-radius:8px;background:color-mix(in srgb,var(--c) 20%,var(--surface));overflow:hidden;display:block}
 .th img{width:100%;height:100%;object-fit:cover;display:block}
@@ -449,6 +450,9 @@ function renderSet(){
     <div class="imgpick"><div class="logoprev" ${S.logoWide&&S.logo?'style="width:170px"':''}>${S.logo?`<img src="${S.logo}" alt="โลโก้ร้าน">`:'<span class="note">ยังไม่มี</span>'}</div>
       <div class="stack" style="gap:8px;flex:1"><label class="btn ghost" for="logoimg">${S.logo?'เปลี่ยนโลโก้':'ใส่โลโก้'}</label>${S.logo?'<button class="btn ghost" data-act="rmlogo">ใช้ชื่อตัวหนังสือแทน</button>':''}<input id="logoimg" class="vh" type="file" accept="image/*"></div></div>
     <p class="note" style="margin:0">โลโก้จะขึ้นที่หัวแอปและบนใบเสร็จ ใช้รูปพื้นใสหรือพื้นขาวจะสวยที่สุด</p></div>
+  <div class="panel stack"><h2>หน้าจอ</h2>
+    <div class="seg">${[['auto','ตามเครื่อง'],['light','สว่าง'],['dark','มืด']].map(([v,l])=>`<button data-themeset="${v}" aria-pressed="${curTheme()===v}">${l}</button>`).join('')}</div>
+    <p class="note" style="margin:0">"ตามเครื่อง" จะสลับมืด/สว่างเองตามที่ตั้งไว้ใน iPhone/iPad</p></div>
   <div class="panel stack"><h2>ใบเสร็จ</h2>
     <div class="kv" style="align-items:center"><span>เปิดหน้าบันทึกรูปทันทีหลังรับเงิน</span><button class="btn ${S.autoSave!==false?'primary':'ghost'} sm" data-act="autosave">${S.autoSave!==false?'เปิดอยู่':'ปิดอยู่'}</button></div>
     <p class="note" style="margin:0">iPhone ไม่อนุญาตให้เว็บแอปบันทึกรูปเองเงียบๆ แอปจะเปิดหน้าแชร์ขึ้นมาให้ แตะ "บันทึกรูปภาพ" ครั้งเดียว ถ้าหน้าแชร์ไม่ขึ้นเอง ให้กดปุ่ม "บันทึกลงรูปภาพ" ใต้ใบเสร็จ</p></div>
@@ -656,6 +660,7 @@ document.addEventListener('click',e=>{
   if(d.pay){pay.method=d.pay;checkoutSheet();return}
   if(d.recv){pay.received=String(d.recv);checkoutSheet();return}
   if(d.rcpt){const [k,id]=d.rcpt.split(':');if(k==='s')openReceipt(saleRcpt(S.sales.find(s=>s.id===id)));;return}
+  if(d.themeset){setTheme(d.themeset);render();return}
   if(d.nfont){S.nameFont=d.nfont;save();render();toast('เปลี่ยนฟอนต์ชื่อร้านแล้ว');return}
   if(d.pin){
     if(d.pin==='⌫')pinBuf=pinBuf.slice(0,-1);else if(pinBuf.length<4)pinBuf+=d.pin;
@@ -737,6 +742,10 @@ let toastT;function toast(m){clearTimeout(toastT);let el=$('.toast');if(!el){el=
 
 const NAME_FONTS=[['Prompt','แบบเดิม อ่านง่าย'],['Charm','ลายมือพู่กัน'],['Charmonman','ลายมือหวาน'],['Srisakdi','ไทยโบราณ'],['Chonburi','หัวโค้ง ดูคลาสสิก'],['Sriracha','ลายมือสบายๆ'],['Itim','น่ารัก กลมมน'],['Pattaya','ตัวหนา สนุก']];
 const nameFont=()=>S.nameFont||'Prompt';
+const curTheme=()=>{try{return localStorage.getItem('agong-theme')||'auto'}catch(e){return 'auto'}};
+function setTheme(t){try{if(t==='auto')localStorage.removeItem('agong-theme');else localStorage.setItem('agong-theme',t)}catch(e){}
+  if(t==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;
+  toast(t==='dark'?'เปลี่ยนเป็นโหมดมืดแล้ว':t==='light'?'เปลี่ยนเป็นโหมดสว่างแล้ว':'ใช้โหมดตามเครื่องแล้ว')}
 let DEFAULT_MARK=null;
 function render(){
   syncCats();
