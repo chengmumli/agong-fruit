@@ -4,6 +4,6 @@
 // ทั้งสองค่านี้เปิดเผยได้ ห้ามใส่ secret / service_role key เด็ดขาด
 // ถ้าเว้นว่าง: POS และเมนูทำงานแบบเดิม (ไม่ส่งออเดอร์ ไม่ซิงก์)
 window.AGONG_SYNC = {
-  url: '',
-  key: ''
+  url: 'https://apsclgmllrvgfxrykhyj.supabase.co',
+  key: 'sb_publishable_TWstw6NP7EBQ4CJpcGlzZw_TIhtRhkg'
 };
