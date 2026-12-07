@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#FAF6EE">
-<title>เมนู · สวนบ๊วยคุณพ่ออุหลง</title>
+<title>เมนู · อากงผลไม้ตลาดไท</title>
 <link rel="icon" href="../icons/icon-192.png">
 <link rel="apple-touch-icon" href="../icons/icon-180.png">
 <script src="sync-config.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600&family=Prompt:wght@400;500&display=swap">
 <style>
-/* เมนูลูกค้า: สแกน QR แล้วดูรูป ราคา และเลือกรายการเพื่อโชว์พนักงาน */
+/* เมนูลูกค้า: สแกน QR แล้วดูรูป ราคา และเลือกรายการ (ธีมเรียบแบบสวนบ๊วย) */
 :root{
   --bg:#FAF6EE; --surface:#FFFDF8; --sunk:#F1EADF; --ink:#3B2F2A; --muted:#7A6A60; --line:#E6DDCF;
-  --green:#4F7A3A; --green-soft:#E8F0E0; --pink:#E8A0B4; --pink-soft:#FBE7EE; --pink-ink:#9C3F62;
+  --green:#4F7A3A; --green-soft:#E8F0E0; --pink:#F29A2E; --pink-soft:#FDEFD9; --pink-ink:#9A560C;
   --f-body:"Sarabun",system-ui,-apple-system,sans-serif; --f-head:"Prompt","Sarabun",system-ui,sans-serif;
   color-scheme:light;
 }
@@ -28,6 +28,7 @@ img{display:block;max-width:100%}
 header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(env(safe-area-inset-top) + 10px) 0 0;border-bottom:1px solid var(--line)}
 .brand{display:flex;flex-direction:column;align-items:center;gap:2px;padding:0 16px 8px}
 .brand img{height:52px;width:auto}
+.today{font:400 12.5px var(--f-body);color:var(--muted)}
 .brand .sub{font:500 13px var(--f-head);color:var(--muted);letter-spacing:.02em}
 .brand .table{font:500 12px var(--f-head);background:var(--green-soft);color:var(--green);padding:2px 10px;border-radius:99px;margin-top:2px}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:4px 12px 10px;scrollbar-width:none}
@@ -41,7 +42,7 @@ section h2 small{font:400 13px var(--f-body);color:var(--muted)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;position:relative}
 .card.sel{border-color:var(--green);box-shadow:0 0 0 2px var(--green) inset}
-.ph{aspect-ratio:3/4;background:var(--sunk);position:relative}
+.ph{aspect-ratio:1/1;background:var(--sunk);position:relative}
 .ph img{width:100%;height:100%;object-fit:cover}
 .ph.goods{aspect-ratio:1/1;display:grid;place-items:center;font-size:44px}
 .code{position:absolute;left:8px;top:8px;background:rgba(59,47,42,.82);color:#fff;font:500 13px var(--f-head);padding:2px 8px;border-radius:8px}
@@ -69,7 +70,7 @@ section h2 small{font:400 13px var(--f-body);color:var(--muted)}
 .sheet .hint{text-align:center;color:var(--muted);font-size:13.5px;margin:0 0 12px}
 .list{border-top:1px dashed var(--line)}
 .row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line)}
-.row img,.row .noimg{width:44px;height:58px;object-fit:cover;border-radius:8px;background:var(--sunk);flex:none}
+.row img,.row .noimg{width:52px;height:52px;object-fit:cover;border-radius:8px;background:var(--sunk);flex:none}
 .row .noimg{height:44px;display:grid;place-items:center}
 .row .t{flex:1;min-width:0}
 .row .t b{font:500 20px var(--f-head);display:block}
@@ -101,7 +102,8 @@ section h2 small{font:400 13px var(--f-body);color:var(--muted)}
 <header>
   <button class="appback" id="appback" hidden onclick="history.length>1?history.back():location.href='../'">‹ กลับไปแอป</button>
   <div class="brand">
-    <img src="logo.png" alt="สวนบ๊วยคุณพ่ออุหลง">
+    <img src="logo.png" alt="อากงผลไม้ตลาดไท">
+    <div class="today" id="today"></div>
     <div class="sub" id="sub">เมนู · แตะเลือกแล้วโชว์ให้พนักงาน</div>
     <div class="table" id="table" hidden></div>
   </div>
@@ -116,15 +118,15 @@ section h2 small{font:400 13px var(--f-body);color:var(--muted)}
 if (navigator.standalone === true || matchMedia('(display-mode: standalone)').matches) document.getElementById('appback').hidden = false;
 /* ---------- ตั้งค่า ----------
    ข้อมูลเมนูอยู่ใน menu.json (ส่งออกจากแอป POS: ตั้งค่า → เมนูลูกค้า)
-   ระบบออนไลน์ (Supabase) ตั้งใน sync-config.js ในโฟลเดอร์นี้ ถ้าตั้งไว้และร้านเปิดรับ จะมีปุ่ม "ส่งออเดอร์" และโชว์ชุดที่ถูกเช่าว่า "ไม่ว่าง"
+   ระบบออนไลน์ (Supabase) ตั้งใน sync-config.js ในโฟลเดอร์นี้ ถ้าตั้งไว้และร้านเปิดรับ จะมีปุ่ม "ส่งออเดอร์" และโชว์ของที่หมดว่า "สินค้าหมด"
    ถ้าไม่ได้ตั้ง เน็ตหลุด หรือร้านปิดรับ จะกลับเป็นแบบเลือกแล้วโชว์หน้าจอให้พนักงาน
    QR เดิมใช้ได้ต่อ ไม่ต้องพิมพ์ใหม่ */
-const CFG = window.SUANBUAY_SYNC || {};
+const CFG = window.AGONG_SYNC || {};
 const API = String(CFG.url || '').replace(/\/+$/, ''), APIKEY = String(CFG.key || '');
 const ONLINE = !!(API && APIKEY);
-let canOrder = false, rentedCodes = null, soldOut = null, sending = false, sendErr = '';
-const LAST_KEY = 'suanbuay-menu-last';
-const SEL_KEY = 'suanbuay-menu-sel';
+let canOrder = false, soldOut = null, sending = false, sendErr = '';
+const LAST_KEY = 'agong-menu-last';
+const SEL_KEY = 'agong-menu-sel';
 const params = new URLSearchParams(location.search);
 const TABLE = params.get('t') || params.get('table') || '';
 
@@ -137,8 +139,7 @@ let M = {cats: [], items: []}, M0 = null, sel = {}, filter = 'all';
 try { sel = JSON.parse(localStorage.getItem(SEL_KEY) || '{}') } catch (e) {}
 const saveSel = () => { try { localStorage.setItem(SEL_KEY, JSON.stringify(sel)) } catch (e) {} };
 const byId = id => M.items.find(i => i.id === id);
-const isRent = it => !!(M.cats.find(c => c.id === it.cat) || {}).rent;
-const maxQty = it => it.max || (isRent(it) && it.code ? 1 : 99);
+const maxQty = it => it.max || 99;
 
 // รายการสินค้า: ใช้ของสดจากแอป POS (Supabase) ก่อน ถ้าไม่ได้ใช้ menu.json แล้วค่อยใช้ที่จำไว้ในเครื่อง
 let catalogAt = '';
@@ -155,8 +156,8 @@ async function load() {
     const r = await fetch('menu.json', {cache: 'no-cache'});
     if (r.ok) d = await r.json();
   } catch (e) {}
-  if (d) { try { localStorage.setItem('suanbuay-menu-data', JSON.stringify(d)) } catch (e) {} }
-  else try { d = JSON.parse(localStorage.getItem('suanbuay-menu-data')) } catch (e2) {}
+  if (d) { try { localStorage.setItem('agong-menu-data', JSON.stringify(d)) } catch (e) {} }
+  else try { d = JSON.parse(localStorage.getItem('agong-menu-data')) } catch (e2) {}
   useData(d || M);
   live();
 }
@@ -165,14 +166,14 @@ function useData(d) {
   M.items = (M.items || []).filter(i => !i.hide);
   M.cats = (M.cats || []).filter(c => M.items.some(i => i.cat === c.id));
   M.items.forEach(i => i.out0 = !!i.out);
+  $('#today').textContent = 'ราคาวันนี้ ' + new Date().toLocaleDateString('th-TH', {day: 'numeric', month: 'short'});
   if (TABLE) { $('#table').hidden = false; $('#table').textContent = 'โต๊ะ ' + TABLE }
   if (filter !== 'all' && !M.cats.some(c => c.id === filter)) filter = 'all';
   applyLive();
 }
-// ล้างรายการที่ไม่มีหรือไม่ว่างแล้ว + โชว์ชุดที่ถูกเช่า
+// ล้างรายการที่ไม่มีหรือหมดแล้ว
 function applyLive() {
-  M.items.forEach(i => i.out = i.out0 || !!(rentedCodes && i.code && rentedCodes.has(i.code))
-    || !!(soldOut && !isRent(i) && soldOut.has('n:' + String(i.name || '').trim())));
+  M.items.forEach(i => i.out = i.out0 || !!(soldOut && soldOut.has('n:' + String(i.name || '').trim())));
   Object.keys(sel).forEach(id => { const it = byId(id); if (!it || it.out) delete sel[id] });
   saveSel();
   $('#sub').textContent = canOrder ? 'เมนู · เลือกแล้วกดส่งออเดอร์ได้เลย' : 'เมนู · แตะเลือกแล้วโชว์ให้พนักงาน';
@@ -197,21 +198,18 @@ async function api(path, opt = {}) {
 async function live() {
   if (!ONLINE) return;
   try {
-    const [rows, shop] = await Promise.all([
-      api('/rest/v1/costume_status?is_out=eq.true&select=code'),
-      api('/rest/v1/shop_state?id=eq.1&select=ordering_open')]);
-    rentedCodes = new Set((rows || []).map(r => r.code));
+    const shop = await api('/rest/v1/shop_state?id=eq.1&select=ordering_open');
     canOrder = !!(shop && shop[0] && shop[0].ordering_open);
-  } catch (e) { canOrder = false }   // ต่อไม่ได้: กลับไปแบบโชว์พนักงาน (ชุดไม่ว่างใช้ข้อมูลล่าสุดที่มี)
+  } catch (e) { canOrder = false }   // ต่อไม่ได้: กลับไปแบบโชว์พนักงาน 
   try { soldOut = new Set(((await api('/rest/v1/item_status?is_out=eq.true&select=key')) || []).map(r => r.key)) } catch (e) {}
   // ร้านแก้สินค้า/หมวดในแอป POS: โหลดรายการใหม่ (เช็กแค่เวลาอัปเดต ประหยัดเน็ต)
   try {
     const t = await api('/rest/v1/menu_catalog?id=eq.1&select=updated_at');
-    if (t && t[0] && t[0].updated_at !== catalogAt) { const d = await fetchCatalog(); if (d) { try { localStorage.setItem('suanbuay-menu-data', JSON.stringify(d)) } catch (e) {} useData(d); return } }
+    if (t && t[0] && t[0].updated_at !== catalogAt) { const d = await fetchCatalog(); if (d) { try { localStorage.setItem('agong-menu-data', JSON.stringify(d)) } catch (e) {} useData(d); return } }
   } catch (e) {}
   applyLive();
 }
-const deviceId = () => { let d = localStorage.getItem('suanbuay-menu-dev'); if (!d) { d = rid(); try { localStorage.setItem('suanbuay-menu-dev', d) } catch (e) {} } return d };
+const deviceId = () => { let d = localStorage.getItem('agong-menu-dev'); if (!d) { d = rid(); try { localStorage.setItem('agong-menu-dev', d) } catch (e) {} } return d };
 function rid() {
   if (crypto.randomUUID) return crypto.randomUUID();
   const b = crypto.getRandomValues(new Uint8Array(16)); b[6] = b[6] & 15 | 64; b[8] = b[8] & 63 | 128;
@@ -221,10 +219,10 @@ function rid() {
 async function sendOrder() {
   if (sending) return;
   const name = ($('#oname')?.value || '').trim(), note = ($('#onote')?.value || '').trim();
-  try { localStorage.setItem('suanbuay-menu-name', name) } catch (e) {}
+  try { localStorage.setItem('agong-menu-name', name) } catch (e) {}
   if (!TABLE && !name) { sendErr = 'ใส่ชื่อเล่นหรือเลขโต๊ะ ให้พนักงานรู้ว่าเป็นของใคร'; openList(); return }
   const items = Object.keys(sel).filter(byId).map(id => { const it = byId(id);
-    return {id: it.id, code: it.code || '', name: it.name, price: it.price || 0, qty: sel[id], rent: isRent(it)} });
+    return {id: it.id, code: it.code || '', name: it.name, price: it.price || 0, qty: sel[id]} });
   if (!items.length) return;
   const id = rid();
   sending = true; sendErr = ''; openList();
@@ -251,7 +249,7 @@ function showDone(l) {
   const [txt, cls] = ST[l.status] || ST.new;
   $('#ov').dataset.v = 'done';
   $('#ov').innerHTML = `<div class="sheet" role="dialog" aria-label="ส่งออเดอร์แล้ว"><div class="done">
-    <div class="big">${l.status === 'rejected' ? '🙏' : '🌸'}</div><h3>ส่งออเดอร์แล้ว${TABLE ? ' · โต๊ะ ' + esc(TABLE) : ''}</h3>
+    <div class="big">${l.status === 'rejected' ? '🙏' : '🍊'}</div><h3>ส่งออเดอร์แล้ว${TABLE ? ' · โต๊ะ ' + esc(TABLE) : ''}</h3>
     <p class="hint">${esc(l.text)}</p><div class="status ${cls}" id="ostatus">${txt}</div>
     <p class="note">ถ้ารอนานหรือสัญญาณไม่ดี แจ้งพนักงานได้เลย</p></div>
     <div class="btns"><button class="btn primary" data-close>กลับไปดูเมนู</button></div></div>`;
@@ -281,19 +279,18 @@ function chips() {
 }
 
 function card(it) {
-  const q = sel[it.id] || 0, rent = isRent(it);
-  const outTxt = isRent(it) ? 'ไม่ว่าง' : 'สินค้าหมด';
+  const q = sel[it.id] || 0;
+  const outTxt = 'สินค้าหมด';
   const ph = it.img
     ? `<div class="ph" data-out="${outTxt}"><img loading="lazy" src="${esc(imgSrc(it.img))}" alt="">${it.code ? `<span class="code">${esc(it.code)}</span>` : ''}</div>`
-    : `<div class="ph goods" data-out="${outTxt}">🌸${it.code ? `<span class="code">${esc(it.code)}</span>` : ''}</div>`;
+    : `<div class="ph goods" data-out="${outTxt}">🍊${it.code ? `<span class="code">${esc(it.code)}</span>` : ''}</div>`;
   const price = it.price > 0
-    ? `<div class="price">${baht(it.price)}${rent ? '<span style="font-size:13px;color:var(--muted)"> /ครั้ง</span>' : ''}</div>`
+    ? `<div class="price">${baht(it.price)}</div>`
     : `<div class="price ask">สอบถามราคาที่พนักงาน</div>`;
-  const dep = rent && it.deposit > 0 ? `<div class="dep">มัดจำ ${baht(it.deposit)} (ได้คืน)</div>` : '';
   const act = q
     ? `<div class="step"><button data-dec="${esc(it.id)}" aria-label="ลด">−</button><b>${q}</b><button data-inc="${esc(it.id)}" aria-label="เพิ่ม">+</button></div>`
-    : `<button class="add" data-inc="${esc(it.id)}" ${it.out ? 'disabled' : ''}>${it.out ? (rent ? 'ไม่ว่าง' : 'สินค้าหมด') : rent ? 'เลือกชุดนี้' : 'เลือก'}</button>`;
-  return `<div class="card${q ? ' sel' : ''}${it.out ? ' out' : ''}">${ph}<div class="body"><div class="name">${esc(it.name)}</div>${price}${dep}<div class="act">${act}</div></div></div>`;
+    : `<button class="add" data-inc="${esc(it.id)}" ${it.out ? 'disabled' : ''}>${it.out ? 'สินค้าหมด' : 'เลือก'}</button>`;
+  return `<div class="card${q ? ' sel' : ''}${it.out ? ' out' : ''}">${ph}<div class="body"><div class="name">${esc(it.name)}</div>${price}<div class="act">${act}</div></div></div>`;
 }
 
 function render() {
@@ -303,16 +300,16 @@ function render() {
     const its = M.items.filter(i => i.cat === c.id);
     its.sort((a, b) => (a.out ? 1 : 0) - (b.out ? 1 : 0));   // ของที่สั่งไม่ได้ไว้ล่างสุด (sort ของ JS คงลำดับเดิม)
     return `<section><h2>${esc(c.name)} <small>${its.length} รายการ</small></h2><div class="grid">${its.map(card).join('')}</div></section>`;
-  }).join('') + `<p class="foot">ราคาและชุดที่ว่างอาจเปลี่ยนแปลง กรุณายืนยันกับพนักงาน${M.updated ? ' · อัปเดต ' + esc(M.updated) : ''}</p>`
+  }).join('') + `<p class="foot">ราคาผลไม้อาจเปลี่ยนตามตลาด กรุณายืนยันกับพนักงาน${M.updated ? ' · อัปเดต ' + esc(M.updated) : ''}</p>`
     : '<p class="empty">ยังไม่มีเมนู</p>';
   bar();
 }
 
 function totals() {
-  let n = 0, sum = 0, dep = 0, ask = false;
+  let n = 0, sum = 0, ask = false;
   Object.entries(sel).forEach(([id, q]) => { const it = byId(id); if (!it) return;
-    n += q; sum += (it.price || 0) * q; if (isRent(it)) dep += (it.deposit || 0) * q; if (!(it.price > 0)) ask = true });
-  return {n, sum, dep, ask};
+    n += q; sum += (it.price || 0) * q; if (!(it.price > 0)) ask = true });
+  return {n, sum, ask};
 }
 function bar() {
   const t = totals();
@@ -325,9 +322,9 @@ function openList() {
   const ids = Object.keys(sel).filter(byId), t = totals();
   if (!ids.length) { closeList(); return }
   const rows = ids.map(id => { const it = byId(id), q = sel[id];
-    const pic = it.img ? `<img src="${esc(imgSrc(it.img))}" alt="">` : '<div class="noimg">🌸</div>';
+    const pic = it.img ? `<img src="${esc(imgSrc(it.img))}" alt="">` : '<div class="noimg">🍊</div>';
     return `<div class="row">${pic}<div class="t"><b>${esc(it.code || it.name)}</b><span>${it.code ? esc(it.name) + ' · ' : ''}${it.price > 0 ? baht(it.price) : 'สอบถามราคา'}</span></div><div class="q">×${q}</div><button class="x" data-del="${esc(id)}" aria-label="ลบ">×</button></div>` }).join('');
-  let savedName = ''; try { savedName = localStorage.getItem('suanbuay-menu-name') || '' } catch (e) {}
+  let savedName = ''; try { savedName = localStorage.getItem('agong-menu-name') || '' } catch (e) {}
   const nm = $('#oname') ? $('#oname').value : savedName, nt = $('#onote') ? $('#onote').value : '';
   $('#ov').dataset.v = 'list';
   $('#ov').innerHTML = `<div class="sheet" role="dialog" aria-label="รายการที่เลือก">
@@ -335,7 +332,6 @@ function openList() {
     <p class="hint">${canOrder ? 'ตรวจรายการแล้วกด "ส่งออเดอร์" พนักงานจะเห็นที่เคาน์เตอร์' : 'โชว์หน้าจอนี้ให้พนักงานได้เลย'}</p>
     <div class="list">${rows}</div>
     <div class="tot"><span>รวม ${t.n} รายการ</span><span>${t.sum ? baht(t.sum) + (t.ask ? ' + สอบถามราคา' : '') : 'สอบถามราคา'}</span></div>
-    ${t.dep ? `<div class="tot dep"><span>มัดจำชุด (ได้คืนเมื่อคืนชุด)</span><span>${baht(t.dep)}</span></div>` : ''}
     ${canOrder ? `<label class="fld">ชื่อเล่น${TABLE ? ' (ไม่ใส่ก็ได้)' : ' หรือเลขโต๊ะ'}<input id="oname" maxlength="40" autocomplete="nickname" value="${esc(nm)}"></label>
       <label class="fld">หมายเหตุถึงร้าน (ไม่ใส่ก็ได้)<input id="onote" maxlength="200" value="${esc(nt)}"></label>` : ''}
     ${sendErr ? `<div class="msgbox err">${esc(sendErr)}</div>` : ''}
@@ -365,7 +361,7 @@ document.addEventListener('click', e => {
 });
 $('#openList').addEventListener('click', () => { sendErr = ''; openList() });
 load(); lastBar(); watchStatus();
-// เช็กชุดว่างและสถานะร้านทุก 30 วินาที และทุกครั้งที่กลับมาเปิดหน้านี้
+// เช็กสินค้าหมดและสถานะร้านทุก 30 วินาที และทุกครั้งที่กลับมาเปิดหน้านี้
 if (ONLINE) { setInterval(() => { if (!document.hidden) live() }, 30000); document.addEventListener('visibilitychange', () => { if (!document.hidden) { live(); watchStatus() } }) }
 </script>
 </body>

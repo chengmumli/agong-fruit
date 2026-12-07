@@ -1,659 +1,121 @@
 {
  "v": 1,
- "updated": "2026-12-06",
- "shop": "สวนบ๊วยคุณพ่ออุหลง",
+ "updated": "2026-12-07",
+ "shop": "อากงผลไม้ตลาดไท",
  "cats": [
   {
-   "id": "plum",
-   "name": "ผลิตภัณฑ์บ๊วย",
-   "rent": false
+   "id": "thai",
+   "name": "ผลไม้ไทย"
   },
   {
-   "id": "rent",
-   "name": "ฮั่นฝูผู้หญิง",
-   "rent": true
+   "id": "imp",
+   "name": "ผลไม้นำเข้า"
   },
   {
-   "id": "rentM",
-   "name": "ฮั่นฝูผู้ชาย",
-   "rent": true
+   "id": "cut",
+   "name": "ผลไม้ตัดพร้อมทาน"
   },
   {
-   "id": "rentC",
-   "name": "ฮั่นฝูเด็ก",
-   "rent": true
-  },
-  {
-   "id": "rentK",
-   "name": "กิโมโน/ยูกาตะ",
-   "rent": true
-  },
-  {
-   "id": "rentF",
-   "name": "พัดถ่ายรูป",
-   "rent": true
-  },
-  {
-   "id": "rentA",
-   "name": "มงกุฎ·กิ๊บ·ปิ่น",
-   "rent": true
-  },
-  {
-   "id": "rentW",
-   "name": "วิกผม",
-   "rent": true
+   "id": "gift",
+   "name": "กระเช้า/ของฝาก"
   }
  ],
  "items": [
   {
-   "id": "บ๊วยหวาน 250g",
-   "cat": "plum",
-   "name": "บ๊วยหวาน 250g",
+   "id": "p0",
+   "cat": "thai",
+   "name": "มะม่วงน้ำดอกไม้ (กก.)",
    "code": "",
-   "price": 0,
-   "deposit": 0,
-   "img": "",
-   "out": false
+   "price": 120,
+   "img": "img/fruit/mango.svg"
   },
   {
-   "id": "บ๊วยดองเค็ม 500g",
-   "cat": "plum",
-   "name": "บ๊วยดองเค็ม 500g",
+   "id": "p1",
+   "cat": "thai",
+   "name": "ทุเรียนหมอนทอง (กก.)",
    "code": "",
-   "price": 0,
-   "deposit": 0,
-   "img": "",
-   "out": false
+   "price": 180,
+   "img": "img/fruit/durian.svg"
   },
   {
-   "id": "ไซรัปบ๊วย 350ml",
-   "cat": "plum",
-   "name": "ไซรัปบ๊วย 350ml",
+   "id": "p2",
+   "cat": "thai",
+   "name": "มังคุด (กก.)",
    "code": "",
-   "price": 0,
-   "deposit": 0,
-   "img": "",
-   "out": false
+   "price": 80,
+   "img": "img/fruit/mangosteen.svg"
   },
   {
-   "id": "ไซรัปบ๊วย 750ml",
-   "cat": "plum",
-   "name": "ไซรัปบ๊วย 750ml",
+   "id": "p3",
+   "cat": "thai",
+   "name": "ส้มโอขาวน้ำผึ้ง (ลูก)",
    "code": "",
-   "price": 0,
-   "deposit": 0,
-   "img": "",
-   "out": false
+   "price": 90,
+   "img": "img/fruit/pomelo.svg"
   },
   {
-   "id": "H01",
-   "cat": "rent",
-   "name": "ฮั่นฝูผู้หญิง",
-   "code": "H01",
-   "price": 0,
-   "deposit": 0,
-   "img": "img/rent/H01.jpg",
-   "out": false
+   "id": "p4",
+   "cat": "imp",
+   "name": "องุ่นไชน์มัสแคท (แพ็ค)",
+   "code": "",
+   "price": 290,
+   "img": "img/fruit/grapes.svg"
   },
   {
-   "id": "H02",
-   "cat": "rent",
-   "name": "ฮั่นฝูผู้หญิง",
-   "code": "H02",
-   "price": 0,
-   "deposit": 0,
-   "img": "img/rent/H02.jpg",
-   "out": false
+   "id": "p5",
+   "cat": "imp",
+   "name": "แอปเปิลฟูจิ (ลูก)",
+   "code": "",
+   "price": 25,
+   "img": "img/fruit/apple.svg"
   },
   {
-   "id": "H03",
-   "cat": "rent",
-   "name": "ฮั่นฝูผู้หญิง",
-   "code": "H03",
-   "price": 0,
-   "deposit": 0,
-   "img": "img/rent/H03.jpg",
-   "out": false
+   "id": "p6",
+   "cat": "imp",
+   "name": "ส้มแมนดาริน (กก.)",
+   "code": "",
+   "price": 110,
+   "img": "img/fruit/mandarin.svg"
   },
   {
-   "id": "H04",
-   "cat": "rent",
-   "name": "ฮั่นฝูผู้หญิง",
-   "code": "H04",
-   "price": 0,
-   "deposit": 0,
-   "img": "img/rent/H04.jpg",
-   "out": false
+   "id": "p7",
+   "cat": "cut",
+   "name": "แตงโมตัด (ถ้วย)",
+   "code": "",
+   "price": 30,
+   "img": "img/fruit/watermelon.svg"
   },
   {
-   "id": "H05",
-   "cat": "rent",
-   "name": "ฮั่นฝูผู้หญิง",
-   "code": "H05",
-   "price": 0,
-   "deposit": 0,
-   "img": "img/rent/H05.jpg",
-   "out": false
+   "id": "p8",
+   "cat": "cut",
+   "name": "สับปะรดตัด (ถ้วย)",
+   "code": "",
+   "price": 30,
+   "img": "img/fruit/pineapple.svg"
   },
   {
-   "id": "H06",
-   "cat": "rent",
-   "name": "ฮั่นฝูผู้หญิง",
-   "code": "H06",
-   "price": 0,
-   "deposit": 0,
-   "img": "img/rent/H06.jpg",
-   "out": false
+   "id": "p9",
+   "cat": "cut",
+   "name": "ผลไม้รวม (กล่อง)",
+   "code": "",
+   "price": 59,
+   "img": "img/fruit/mixed.svg"
   },
   {
-   "id": "H07",
-   "cat": "rent",
-   "name": "ฮั่นฝูผู้หญิง",
-   "code": "H07",
-   "price": 0,
-   "deposit": 0,
-   "img": "img/rent/H07.jpg",
-   "out": false
+   "id": "p10",
+   "cat": "gift",
+   "name": "กระเช้าผลไม้ เล็ก",
+   "code": "",
+   "price": 590,
+   "img": "img/fruit/basket-s.svg"
   },
   {
-   "id": "H08",
-   "cat": "rent",
-   "name": "ฮั่นฝูผู้หญิง",
-   "code": "H08",
-   "price": 0,
-   "deposit": 0,
-   "img": "img/rent/H08.jpg",
-   "out": false
-  },
-  {
-   "id": "H09",
-   "cat": "rent",
-   "name": "ฮั่นฝูผู้หญิง",
-   "code": "H09",
-   "price": 0,
-   "deposit": 0,
-   "img": "img/rent/H09.jpg",
-   "out": false
-  },
-  {
-   "id": "H10",
-   "cat": "rent",
-   "name": "ฮั่นฝูผู้หญิง",
-   "code": "H10",
-   "price": 0,
-   "deposit": 0,
-   "img": "img/rent/H10.jpg",
-   "out": false
-  },
-  {
-   "id": "H11",
-   "cat": "rent",
-   "name": "ฮั่นฝูผู้หญิง",
-   "code": "H11",
-   "price": 0,
-   "deposit": 0,
-   "img": "img/rent/H11.jpg",
-   "out": false
-  },
-  {
-   "id": "H12",
-   "cat": "rent",
-   "name": "ฮั่นฝูผู้หญิง",
-   "code": "H12",
-   "price": 0,
-   "deposit": 0,
-   "img": "img/rent/H12.jpg",
-   "out": false
-  },
-  {
-   "id": "H13",
-   "cat": "rent",
-   "name": "ฮั่นฝูผู้หญิง",
-   "code": "H13",
-   "price": 0,
-   "deposit": 0,
-   "img": "img/rent/H13.jpg",
-   "out": false
-  },
-  {
-   "id": "H14",
-   "cat": "rent",
-   "name": "ฮั่นฝูผู้หญิง",
-   "code": "H14",
-   "price": 0,
-   "deposit": 0,
-   "img": "img/rent/H14.jpg",
-   "out": false
-  },
-  {
-   "id": "H15",
-   "cat": "rent",
-   "name": "ฮั่นฝูผู้หญิง",
-   "code": "H15",
-   "price": 0,
-   "deposit": 0,
-   "img": "img/rent/H15.jpg",
-   "out": false
-  },
-  {
-   "id": "M01",
-   "cat": "rentM",
-   "name": "ฮั่นฝูผู้ชาย",
-   "code": "M01",
-   "price": 0,
-   "deposit": 0,
-   "img": "img/rent/M01.jpg",
-   "out": false
-  },
-  {
-   "id": "M02",
-   "cat": "rentM",
-   "name": "ฮั่นฝูผู้ชาย",
-   "code": "M02",
-   "price": 0,
-   "deposit": 0,
-   "img": "img/rent/M02.jpg",
-   "out": false
-  },
-  {
-   "id": "M03",
-   "cat": "rentM",
-   "name": "ฮั่นฝูผู้ชาย",
-   "code": "M03",
-   "price": 0,
-   "deposit": 0,
-   "img": "img/rent/M03.jpg",
-   "out": false
-  },
-  {
-   "id": "M04",
-   "cat": "rentM",
-   "name": "ฮั่นฝูผู้ชาย",
-   "code": "M04",
-   "price": 0,
-   "deposit": 0,
-   "img": "img/rent/M04.jpg",
-   "out": false
-  },
-  {
-   "id": "C01",
-   "cat": "rentC",
-   "name": "ฮั่นฝูเด็ก",
-   "code": "C01",
-   "price": 0,
-   "deposit": 0,
-   "img": "img/rent/C01.jpg",
-   "out": false
-  },
-  {
-   "id": "C02",
-   "cat": "rentC",
-   "name": "ฮั่นฝูเด็ก",
-   "code": "C02",
-   "price": 0,
-   "deposit": 0,
-   "img": "img/rent/C02.jpg",
-   "out": false
-  },
-  {
-   "id": "C03",
-   "cat": "rentC",
-   "name": "ฮั่นฝูเด็ก",
-   "code": "C03",
-   "price": 0,
-   "deposit": 0,
-   "img": "img/rent/C03.jpg",
-   "out": false
-  },
-  {
-   "id": "C04",
-   "cat": "rentC",
-   "name": "ฮั่นฝูเด็ก",
-   "code": "C04",
-   "price": 0,
-   "deposit": 0,
-   "img": "img/rent/C04.jpg",
-   "out": false
-  },
-  {
-   "id": "C05",
-   "cat": "rentC",
-   "name": "ฮั่นฝูเด็ก",
-   "code": "C05",
-   "price": 0,
-   "deposit": 0,
-   "img": "img/rent/C05.jpg",
-   "out": false
-  },
-  {
-   "id": "C06",
-   "cat": "rentC",
-   "name": "ฮั่นฝูเด็ก",
-   "code": "C06",
-   "price": 0,
-   "deposit": 0,
-   "img": "img/rent/C06.jpg",
-   "out": false
-  },
-  {
-   "id": "C07",
-   "cat": "rentC",
-   "name": "ฮั่นฝูเด็ก",
-   "code": "C07",
-   "price": 0,
-   "deposit": 0,
-   "img": "img/rent/C07.jpg",
-   "out": false
-  },
-  {
-   "id": "K01",
-   "cat": "rentK",
-   "name": "กิโมโน/ยูกาตะ",
-   "code": "K01",
-   "price": 0,
-   "deposit": 0,
-   "img": "img/rent/K01.jpg",
-   "out": false
-  },
-  {
-   "id": "K02",
-   "cat": "rentK",
-   "name": "กิโมโน/ยูกาตะ",
-   "code": "K02",
-   "price": 0,
-   "deposit": 0,
-   "img": "img/rent/K02.jpg",
-   "out": false
-  },
-  {
-   "id": "K03",
-   "cat": "rentK",
-   "name": "กิโมโน/ยูกาตะ",
-   "code": "K03",
-   "price": 0,
-   "deposit": 0,
-   "img": "img/rent/K03.jpg",
-   "out": false
-  },
-  {
-   "id": "K04",
-   "cat": "rentK",
-   "name": "กิโมโน/ยูกาตะ",
-   "code": "K04",
-   "price": 0,
-   "deposit": 0,
-   "img": "img/rent/K04.jpg",
-   "out": false
-  },
-  {
-   "id": "K05",
-   "cat": "rentK",
-   "name": "กิโมโน/ยูกาตะ",
-   "code": "K05",
-   "price": 0,
-   "deposit": 0,
-   "img": "img/rent/K05.jpg",
-   "out": false
-  },
-  {
-   "id": "K06",
-   "cat": "rentK",
-   "name": "กิโมโน/ยูกาตะ",
-   "code": "K06",
-   "price": 0,
-   "deposit": 0,
-   "img": "img/rent/K06.jpg",
-   "out": false
-  },
-  {
-   "id": "K07",
-   "cat": "rentK",
-   "name": "กิโมโน/ยูกาตะ",
-   "code": "K07",
-   "price": 0,
-   "deposit": 0,
-   "img": "img/rent/K07.jpg",
-   "out": false
-  },
-  {
-   "id": "K08",
-   "cat": "rentK",
-   "name": "กิโมโน/ยูกาตะ",
-   "code": "K08",
-   "price": 0,
-   "deposit": 0,
-   "img": "img/rent/K08.jpg",
-   "out": false
-  },
-  {
-   "id": "F01",
-   "cat": "rentF",
-   "name": "พัดถ่ายรูป",
-   "code": "F01",
-   "price": 0,
-   "deposit": 0,
-   "img": "img/rent/F01.jpg",
-   "out": false
-  },
-  {
-   "id": "F02",
-   "cat": "rentF",
-   "name": "พัดถ่ายรูป",
-   "code": "F02",
-   "price": 0,
-   "deposit": 0,
-   "img": "img/rent/F02.jpg",
-   "out": false
-  },
-  {
-   "id": "F03",
-   "cat": "rentF",
-   "name": "พัดถ่ายรูป",
-   "code": "F03",
-   "price": 0,
-   "deposit": 0,
-   "img": "img/rent/F03.jpg",
-   "out": false
-  },
-  {
-   "id": "F04",
-   "cat": "rentF",
-   "name": "พัดถ่ายรูป",
-   "code": "F04",
-   "price": 0,
-   "deposit": 0,
-   "img": "img/rent/F04.jpg",
-   "out": false
-  },
-  {
-   "id": "F05",
-   "cat": "rentF",
-   "name": "พัดถ่ายรูป",
-   "code": "F05",
-   "price": 0,
-   "deposit": 0,
-   "img": "img/rent/F05.jpg",
-   "out": false
-  },
-  {
-   "id": "F06",
-   "cat": "rentF",
-   "name": "พัดถ่ายรูป",
-   "code": "F06",
-   "price": 0,
-   "deposit": 0,
-   "img": "img/rent/F06.jpg",
-   "out": false
-  },
-  {
-   "id": "A01",
-   "cat": "rentA",
-   "name": "มงกุฎ·กิ๊บ·ปิ่น",
-   "code": "A01",
-   "price": 0,
-   "deposit": 0,
-   "img": "img/rent/A01.jpg",
-   "out": false
-  },
-  {
-   "id": "A02",
-   "cat": "rentA",
-   "name": "มงกุฎ·กิ๊บ·ปิ่น",
-   "code": "A02",
-   "price": 0,
-   "deposit": 0,
-   "img": "img/rent/A02.jpg",
-   "out": false
-  },
-  {
-   "id": "A03",
-   "cat": "rentA",
-   "name": "มงกุฎ·กิ๊บ·ปิ่น",
-   "code": "A03",
-   "price": 0,
-   "deposit": 0,
-   "img": "img/rent/A03.jpg",
-   "out": false
-  },
-  {
-   "id": "A04",
-   "cat": "rentA",
-   "name": "มงกุฎ·กิ๊บ·ปิ่น",
-   "code": "A04",
-   "price": 0,
-   "deposit": 0,
-   "img": "img/rent/A04.jpg",
-   "out": false
-  },
-  {
-   "id": "A05",
-   "cat": "rentA",
-   "name": "มงกุฎ·กิ๊บ·ปิ่น",
-   "code": "A05",
-   "price": 0,
-   "deposit": 0,
-   "img": "img/rent/A05.jpg",
-   "out": false
-  },
-  {
-   "id": "A06",
-   "cat": "rentA",
-   "name": "มงกุฎ·กิ๊บ·ปิ่น",
-   "code": "A06",
-   "price": 0,
-   "deposit": 0,
-   "img": "img/rent/A06.jpg",
-   "out": false
-  },
-  {
-   "id": "A07",
-   "cat": "rentA",
-   "name": "มงกุฎ·กิ๊บ·ปิ่น",
-   "code": "A07",
-   "price": 0,
-   "deposit": 0,
-   "img": "img/rent/A07.jpg",
-   "out": false
-  },
-  {
-   "id": "A08",
-   "cat": "rentA",
-   "name": "มงกุฎ·กิ๊บ·ปิ่น",
-   "code": "A08",
-   "price": 0,
-   "deposit": 0,
-   "img": "img/rent/A08.jpg",
-   "out": false
-  },
-  {
-   "id": "W01",
-   "cat": "rentW",
-   "name": "วิกผม",
-   "code": "W01",
-   "price": 0,
-   "deposit": 0,
-   "img": "img/rent/W01.jpg",
-   "out": false
-  },
-  {
-   "id": "W02",
-   "cat": "rentW",
-   "name": "วิกผม",
-   "code": "W02",
-   "price": 0,
-   "deposit": 0,
-   "img": "img/rent/W02.jpg",
-   "out": false
-  },
-  {
-   "id": "W03",
-   "cat": "rentW",
-   "name": "วิกผม",
-   "code": "W03",
-   "price": 0,
-   "deposit": 0,
-   "img": "img/rent/W03.jpg",
-   "out": false
-  },
-  {
-   "id": "W04",
-   "cat": "rentW",
-   "name": "วิกผม",
-   "code": "W04",
-   "price": 0,
-   "deposit": 0,
-   "img": "img/rent/W04.jpg",
-   "out": false
-  },
-  {
-   "id": "W05",
-   "cat": "rentW",
-   "name": "วิกผม",
-   "code": "W05",
-   "price": 0,
-   "deposit": 0,
-   "img": "img/rent/W05.jpg",
-   "out": false
-  },
-  {
-   "id": "W06",
-   "cat": "rentW",
-   "name": "วิกผม",
-   "code": "W06",
-   "price": 0,
-   "deposit": 0,
-   "img": "img/rent/W06.jpg",
-   "out": false
-  },
-  {
-   "id": "W07",
-   "cat": "rentW",
-   "name": "วิกผม",
-   "code": "W07",
-   "price": 0,
-   "deposit": 0,
-   "img": "img/rent/W07.jpg",
-   "out": false
-  },
-  {
-   "id": "W08",
-   "cat": "rentW",
-   "name": "วิกผม",
-   "code": "W08",
-   "price": 0,
-   "deposit": 0,
-   "img": "img/rent/W08.jpg",
-   "out": false
-  },
-  {
-   "id": "W09",
-   "cat": "rentW",
-   "name": "วิกผม",
-   "code": "W09",
-   "price": 0,
-   "deposit": 0,
-   "img": "img/rent/W09.jpg",
-   "out": false
+   "id": "p11",
+   "cat": "gift",
+   "name": "กระเช้าผลไม้ ใหญ่",
+   "code": "",
+   "price": 990,
+   "img": "img/fruit/basket-l.svg"
   }
  ]
 }

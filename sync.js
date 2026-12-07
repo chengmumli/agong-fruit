@@ -1,13 +1,13 @@
 /* ระบบออนไลน์ของ POS (ขั้นที่ 1)
    - รับออเดอร์ที่ลูกค้าส่งจากหน้าเมนู (แท็บ "ออเดอร์")
-   - ส่งสถานะชุดเช่า (เช่าอยู่/ว่าง) ขึ้นไปให้หน้าเมนูโชว์ "ไม่ว่าง" และกันเช่าซ้อนข้ามเครื่อง
+   - ส่งสถานะสินค้าหมด และรายการสินค้า/ราคา ให้หน้าเมนูลูกค้า
    ถ้าไม่ได้ตั้งค่า sync-config.js หรือปิดสวิตช์ในหน้าตั้งค่า แอปทำงานแบบเดิมทุกอย่าง (ข้อมูลยังอยู่ในเครื่อง)
-   ใช้ตัวแปรจากสคริปต์หลักใน index.html: S, prod, isRent, cart, view, render, renderTabs, toast, beep, esc, baht, tm, openSheet ฯลฯ */
+   ใช้ตัวแปรจากสคริปต์หลักใน index.html: S, prod, cart, view, render, renderTabs, toast, beep, esc, baht, tm, openSheet ฯลฯ */
 const Sync = (() => {
-  const CFG = window.SUANBUAY_SYNC || {};
+  const CFG = window.AGONG_SYNC || {};
   const BASE = String(CFG.url || '').replace(/\/+$/, '');
   const KEY = String(CFG.key || '');
-  const LK = 'suanbuay-sync-v1';
+  const LK = 'agong-sync-v1';
   const POLL_MS = 5000;
 
   let st = {};
@@ -64,10 +64,6 @@ const Sync = (() => {
       await flush();
       const orders = await call('/rest/v1/orders?status=eq.new&order=created_at.asc&select=*');
       if (Array.isArray(orders)) st.orders = orders;
-      if (force || n % 3 === 0) {
-        const rows = await call('/rest/v1/costume_status?select=code,is_out,rental_id,updated_at&order=updated_at.asc' + (st.since ? '&updated_at=gt.' + encodeURIComponent(st.since) : ''));
-        (rows || []).forEach(r => { st.remote[r.code] = {out: r.is_out, rental: r.rental_id, at: r.updated_at}; st.since = r.updated_at });
-      }
       if (force || n % 6 === 0) {
         const s = await call('/rest/v1/shop_state?id=eq.1&select=ordering_open');
         if (s && s[0]) st.open = !!s[0].ordering_open;
@@ -102,10 +98,7 @@ const Sync = (() => {
     while (st.outbox.length) {
       const job = st.outbox[0];
       try {
-        if (job.t === 'costume') {
-          const res = await call('/rest/v1/rpc/set_costume', {method: 'POST', body: {p_code: job.code, p_out: job.out, p_rental: job.rental}});
-          if (res === 'conflict') toast(`ชุด ${job.code} ถูกเช่าจากเครื่องอื่นอยู่แล้ว ตรวจสอบชุดอีกครั้ง`);
-        } else if (job.t === 'order') {
+        if (job.t === 'order') {
           await call('/rest/v1/orders?id=eq.' + encodeURIComponent(job.id), {method: 'PATCH', body: {status: job.status, handled_at: new Date(job.at).toISOString()}, prefer: 'return=minimal'});
         } else if (job.t === 'items') {
           await call('/rest/v1/item_status?on_conflict=key', {method: 'POST', body: job.rows, prefer: 'resolution=merge-duplicates,return=minimal'});
@@ -127,26 +120,11 @@ const Sync = (() => {
   }
   const queue = job => { if (!enabled()) return; st.outbox.push(job); keep(); poll(true) };
 
-  /* ---------- ชุดเช่า ---------- */
-  // เรียกหลังเช่าหรือคืนชุด
-  function costume(p, rentalId) {
-    if (!p || !p.code || !isRent(p.cat)) return;
-    const out = p.stock <= 0;
-    st.remote[p.code] = {out, rental: out ? rentalId : '', at: st.remote[p.code]?.at || ''};
-    queue({t: 'costume', code: p.code, out, rental: out ? rentalId : ''});
-  }
-  // ชุดนี้ถูกเช่าจากเครื่องอื่นอยู่ (ไม่ใช่รายการเช่าในเครื่องนี้)
-  function busyElsewhere(p) {
-    if (!active() || !p || !p.code) return false;
-    const r = st.remote[p.code]; if (!r || !r.out) return false;
-    return !S.rentals.some(x => x.status === 'out' && (x.id === r.rental || x.pid === p.id));
-  }
-
-  /* ---------- สินค้าหมด (ไม่ใช่ชุดเช่า) ---------- */
+  /* ---------- สินค้าหมด ---------- */
   // เรียกหลังขาย หรือแก้สต็อก: ให้หน้าเมนูโชว์ "สินค้าหมด" เมื่อสต็อกเหลือ 0
   const itemKey = p => 'n:' + String(p.name || '').trim();
   function goods(list) {
-    const rows = (Array.isArray(list) ? list : [list]).filter(p => p && p.name && !isRent(p.cat)).map(p => ({key: itemKey(p), is_out: !(p.stock > 0)}));
+    const rows = (Array.isArray(list) ? list : [list]).filter(p => p && p.name).map(p => ({key: itemKey(p), is_out: !(p.stock > 0)}));
     if (rows.length) queue({t: 'items', rows});
   }
 
@@ -171,8 +149,8 @@ const Sync = (() => {
   }
   function orderCard(o) {
     const lines = (o.items || []).map(it => {
-      const p = findLocal(it), rent = p ? isRent(p.cat) : !!it.rent;
-      const warn = !p ? 'ไม่พบในเครื่องนี้' : rent && (p.stock <= 0 || busyElsewhere(p)) ? 'ชุดไม่ว่าง' : !rent && p.stock < (it.qty || 1) ? 'ของไม่พอ' : '';
+      const p = findLocal(it);
+      const warn = !p ? 'ไม่พบในเครื่องนี้' : p.stock < (it.qty || 1) ? 'ของไม่พอ' : '';
       return `<div class="kv"><span>${it.code ? `<b>${esc(it.code)}</b> ` : ''}${esc(it.name || (p && p.name) || '')} × ${Number(it.qty) || 1}${warn ? ` <span class="tag late">${warn}</span>` : ''}</span><span class="num">${p ? baht((p.price || 0) * (Number(it.qty) || 1)) : ''}</span></div>`;
     }).join('');
     return `<div class="panel stack" style="gap:8px"><div class="kv"><b>${esc(who(o))}</b><span class="note">${ago(o.created_at)}</span></div>
@@ -191,32 +169,20 @@ const Sync = (() => {
       <p class="note" style="margin:0">ออเดอร์ใหม่จะมีเสียงเตือนเฉพาะตอนเปิดแอปนี้ค้างไว้ ถ้าปิดจอหรือสลับแอป จะไม่มีเสียง</p></div>
       ${st.orders.length ? st.orders.map(orderCard).join('') : '<div class="panel"><div class="empty">ยังไม่มีออเดอร์ใหม่</div></div>'}`;
   }
-  let rentQueue = [];
   function accept(id) {
     const o = st.orders.find(x => x.id === id); if (!o) return;
-    let added = 0; const miss = []; rentQueue = [];
+    let added = 0; const miss = [];
     (o.items || []).forEach(it => {
       const p = findLocal(it), q = Math.max(1, Number(it.qty) || 1);
       if (!p) { miss.push(it.code || it.name); return }
-      if (isRent(p.cat)) { if (p.stock > 0 && !busyElsewhere(p)) rentQueue.push(p.id); else miss.push(p.code || p.name); return }
       const c = cart.find(x => x.pid === p.id), have = c ? c.qty : 0, can = Math.max(0, Math.min(q, p.stock - have));
       if (can) { if (c) c.qty += can; else cart.push({pid: p.id, qty: can}); added += can }
       if (can < q) miss.push(p.name);
     });
     st.orders = st.orders.filter(x => x.id !== id); keep();
     queue({t: 'order', id, status: 'accepted', at: Date.now()});
-    rentWho = who(o);
     view = 'sell'; render();
-    toast((added ? `ใส่ตะกร้าแล้ว ${added} ชิ้น` : 'รับออเดอร์แล้ว') + (miss.length ? ` · ไม่ว่าง/ไม่พบ: ${miss.join(', ')}` : ''));
-    nextRent();
-  }
-  let rentWho = '';
-  // เปิดหน้าเช่าชุดทีละชุดจากออเดอร์ (เรียกซ้ำหลังรับเงินค่าเช่าแต่ละชุด)
-  function nextRent() {
-    const pid = rentQueue.shift(); if (!pid) return false;
-    const p = prod(pid); if (!p || p.stock <= 0) return nextRent();
-    rentForm = {pid, qty: 1, method: 'cash', hours: S.rentHours, customer: rentWho, phone: ''};
-    rentSheet(); return true;
+    toast((added ? `ใส่ตะกร้าแล้ว ${added} ชิ้น` : 'รับออเดอร์แล้ว') + (miss.length ? ` · ของไม่พอ/ไม่พบ: ${miss.join(', ')}` : ''));
   }
   function reject(id) {
     if (rejArmed !== id) { rejArmed = id; refresh(); setTimeout(() => { if (rejArmed === id) { rejArmed = ''; if (view === 'orders') refresh() } }, 4000); return }
@@ -229,7 +195,7 @@ const Sync = (() => {
     const h = '<h2>ระบบออนไลน์ (ออเดอร์จากเมนู)</h2>';
     if (!configured()) return `<div class="panel stack">${h}<p class="note" style="margin:0">ยังไม่ได้ตั้งค่า ตอนนี้แอปเก็บข้อมูลในเครื่องอย่างเดียวแบบเดิม</p></div>`;
     if (!st.session) return `<div class="panel stack">${h}
-      <p class="note" style="margin:0">เข้าสู่ระบบด้วยอีเมลร้าน ครั้งเดียวต่อเครื่อง เพื่อรับออเดอร์จากเมนูลูกค้าและส่งสถานะชุดให้เมนูโชว์ "ไม่ว่าง"</p>
+      <p class="note" style="margin:0">เข้าสู่ระบบด้วยอีเมลร้าน ครั้งเดียวต่อเครื่อง เพื่อรับออเดอร์จากเมนูลูกค้าและส่งสถานะ "สินค้าหมด" ให้เมนู</p>
       ${net.err ? `<div class="warnbox">${esc(net.err)}</div>` : ''}
       <label class="f">อีเมลร้าน<input id="syemail" type="email" autocomplete="username" autocapitalize="off" value="${esc(st.lastEmail || '')}"></label>
       <label class="f">รหัสผ่าน<input id="sypass" type="password" autocomplete="current-password"></label>
@@ -238,7 +204,7 @@ const Sync = (() => {
       <div class="kv"><span class="m">บัญชีร้าน</span><span>${esc(st.session.email)}</span></div>
       ${enabled() ? statusLine() : ''}
       <div class="kv" style="align-items:center"><span>ระบบออนไลน์ในเครื่องนี้</span><button class="btn ${enabled() ? 'primary' : 'ghost'} sm" data-act="syncon">${enabled() ? 'เปิดอยู่' : 'ปิดอยู่'}</button></div>
-      <p class="note" style="margin:0">ปิดแล้วเครื่องนี้กลับไปทำงานแบบเดิม (ขายได้ปกติ ไม่รับออเดอร์ ไม่ส่งสถานะชุด) เปิดใหม่ได้ทุกเมื่อ ยอดขายยังเก็บในเครื่องเหมือนเดิม</p>
+      <p class="note" style="margin:0">ปิดแล้วเครื่องนี้กลับไปทำงานแบบเดิม (ขายได้ปกติ ไม่รับออเดอร์ ไม่ส่งสถานะสินค้า) เปิดใหม่ได้ทุกเมื่อ ยอดขายยังเก็บในเครื่องเหมือนเดิม</p>
       ${enabled() ? `<div class="kv" style="align-items:center"><span>รับออเดอร์จากเมนูลูกค้า (ทั้งร้าน)</span><button class="btn ${st.open !== false ? 'primary' : 'ghost'} sm" data-act="syncopen">${st.open !== false ? 'เปิดรับอยู่' : 'ปิดรับอยู่'}</button></div>
       <p class="note" style="margin:0">ปิดรับแล้ว เมนูลูกค้าจะกลับไปเป็นแบบเลือกแล้วโชว์หน้าจอให้พนักงาน</p>` : ''}
       ${enabled() ? `<div class="kv" style="align-items:center"><span>ใช้เครื่องนี้อัปเดตเมนูลูกค้า</span><button class="btn ${st.menuMain ? 'primary' : 'ghost'} sm" data-act="syncmenu">${st.menuMain ? 'เปิดอยู่' : 'ปิดอยู่'}</button></div>
@@ -275,7 +241,7 @@ const Sync = (() => {
   }
 
   return {
-    active, panel, click, init, costume, goods, menuTouch, busyElsewhere, renderOrders, nextRent,
+    active, panel, click, init, goods, menuTouch, renderOrders,
     showTab: () => active(),
     count: () => active() ? st.orders.length : 0,
   };

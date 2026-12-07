@@ -7,11 +7,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="POS สวนบ๊วย">
+<meta name="apple-mobile-web-app-title" content="อากงผลไม้">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="icons/icon-192.png">
-<title>POS สวนบ๊วยคุณพ่ออุหลง</title>
+<title>อากงผลไม้ตลาดไท</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600&family=Prompt:wght@400;500&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Charm:wght@700&family=Srisakdi:wght@700&family=Chonburi&family=Itim&family=Sriracha&family=Pattaya&family=Charmonman:wght@700&display=swap&text=%E0%B8%AA%E0%B8%A7%E0%B8%99%E0%B8%9A%E0%B9%8A%E0%B8%A7%E0%B8%A2%E0%B8%84%E0%B8%B8%E0%B8%93%E0%B8%9E%E0%B9%88%E0%B8%AD%E0%B8%AD%E0%B8%B8%E0%B8%AB%E0%B8%A5%E0%B8%87">
@@ -31,11 +31,11 @@ img{max-width:100%}
 }
 /* Layout: one-screen app. Header, scrolling view, fixed tab bar. Sell view = product grid + cart column (iPad) or cart bar + sheet (iPhone). */
 :root{
-  /* สีแบรนด์สวนบ๊วยคุณพ่ออุหลง: เขียวใบบ๊วย ชมพูดอกบ๊วย ครีม น้ำตาลเข้ม */
+  /* สีแบรนด์อากงผลไม้ตลาดไท (ธีมเดียวกับสวนบ๊วย เรียบง่าย): เขียวใบไม้ ครีม น้ำตาลเข้ม ส้มอ่อนเป็นสีรอง */
   --bg:#FAF6EE; --surface:#FFFDF8; --sunk:#F1EADF; --ink:#3B2F2A; --muted:#7A6A60; --line:#E6DDCF;
   --plum:#4F7A3A; --on-plum:#FFFFFF; --plum-soft:#E8F0E0;
-  --pink:#E8A0B4; --pink-soft:#FBE7EE; --pink-ink:#9C3F62;
-  --c-prod:#4F7A3A; --c-gift:#B07A2A; --c-drink:#3D7E86; --c-rent:#D27894; --c-5:#7B63A6; --c-6:#A0522D; --c-7:#4A6FA5;
+  --pink:#F29A2E; --pink-soft:#FDEFD9; --pink-ink:#9A560C;
+  --c-prod:#4F7A3A; --c-gift:#B07A2A; --c-drink:#3D7E86; --c-rent:#C2453A; --c-5:#7B63A6; --c-6:#A0522D; --c-7:#4A6FA5;
   --ok:#4F7A3A; --warn:#B4561B; --on-warn:#FFFFFF; --logo-bg:transparent;
   --f-body:"Sarabun",system-ui,-apple-system,"Sukhumvit Set",sans-serif;
   --f-disp:"Prompt","Sarabun",system-ui,sans-serif;
@@ -44,14 +44,14 @@ img{max-width:100%}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#1C1815; --surface:#26201C; --sunk:#302924; --ink:#F3ECE2; --muted:#B3A598; --line:#3B332D;
   --plum:#8FBC74; --on-plum:#18220F; --plum-soft:#2D3A25;
-  --pink:#E8A0B4; --pink-soft:#3E2932; --pink-ink:#F2B9CA;
-  --c-prod:#8FBC74; --c-gift:#E0AE62; --c-drink:#7EC0C6; --c-rent:#EBA3BA; --c-5:#B9A4E0; --c-6:#E39A72; --c-7:#93B4E6;
+  --pink:#F5A847; --pink-soft:#3D2E1A; --pink-ink:#F7C27E;
+  --c-prod:#8FBC74; --c-gift:#E0AE62; --c-drink:#7EC0C6; --c-rent:#EE8A7E; --c-5:#B9A4E0; --c-6:#E39A72; --c-7:#93B4E6;
   --ok:#8FBC74; --warn:#EE9A5E; --on-warn:#2A1505; --logo-bg:#FAF6EE; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#1C1815; --surface:#26201C; --sunk:#302924; --ink:#F3ECE2; --muted:#B3A598; --line:#3B332D;
   --plum:#8FBC74; --on-plum:#18220F; --plum-soft:#2D3A25;
-  --pink:#E8A0B4; --pink-soft:#3E2932; --pink-ink:#F2B9CA;
-  --c-prod:#8FBC74; --c-gift:#E0AE62; --c-drink:#7EC0C6; --c-rent:#EBA3BA; --c-5:#B9A4E0; --c-6:#E39A72; --c-7:#93B4E6;
+  --pink:#F5A847; --pink-soft:#3D2E1A; --pink-ink:#F7C27E;
+  --c-prod:#8FBC74; --c-gift:#E0AE62; --c-drink:#7EC0C6; --c-rent:#EE8A7E; --c-5:#B9A4E0; --c-6:#E39A72; --c-7:#93B4E6;
   --ok:#8FBC74; --warn:#EE9A5E; --on-warn:#2A1505; --logo-bg:#FAF6EE; color-scheme:dark}
 html,body{height:100%}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;-webkit-tap-highlight-color:transparent}
@@ -84,7 +84,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
 .rcpt{background:var(--sunk);border-radius:12px;padding:12px;display:flex;justify-content:center}
 .rcpt img{width:100%;max-width:300px;box-shadow:0 2px 10px rgb(0 0 0 / .15);-webkit-touch-callout:default}
 button.tx{border:0;border-bottom:1px solid var(--line);background:none;width:100%;text-align:left;color:inherit}
-.prod .ph{display:block;width:calc(100% + 24px);max-width:none;margin:-12px -12px 4px;aspect-ratio:4/3;object-fit:cover}
+.prod .ph{display:block;width:calc(100% + 24px);max-width:none;margin:-12px -12px 4px;aspect-ratio:4/3;object-fit:contain;background:#F1EADF}
 .editbtn{border:0;background:none;text-align:left;padding:0;min-width:0}
 .th{width:40px;height:40px;border-radius:8px;background:color-mix(in srgb,var(--c) 20%,var(--surface));overflow:hidden;display:block}
 .th img{width:100%;height:100%;object-fit:cover;display:block}
@@ -216,10 +216,6 @@ label.f input{border:1px solid var(--line);background:var(--bg);border-radius:10
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:14px}
 .cols{display:grid;gap:14px}
 @media (min-width:760px){.cols{grid-template-columns:1fr 1fr}}
-.rent{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
-.rent:last-child{border-bottom:0}
-.rent .who{font-weight:500}
-.rent .meta{font-size:13px;color:var(--muted);grid-column:1}
 .tag{font-size:12px;padding:2px 8px;border-radius:99px;font-weight:500}
 .tag.out{background:var(--plum-soft);color:var(--plum)}
 .tag.back{background:var(--sunk);color:var(--muted)}
@@ -245,7 +241,7 @@ label.f input{border:1px solid var(--line);background:var(--bg);border-radius:10
 <body>
 <div class="app">
   <header class="top">
-    <h1><span id="mark" style="display:flex"><svg viewBox="0 0 32 32" aria-hidden="true"><g fill="var(--pink)"><circle cx="16" cy="8.5" r="6"/><circle cx="23.1" cy="13.7" r="6"/><circle cx="20.4" cy="22.1" r="6"/><circle cx="11.6" cy="22.1" r="6"/><circle cx="8.9" cy="13.7" r="6"/></g><circle cx="16" cy="16" r="3.2" fill="var(--plum)"/></svg></span><span id="nametext"><span id="shopname">สวนบ๊วยคุณพ่ออุหลง</span><small>ระบบขายหน้าร้าน</small></span></h1>
+    <h1><span id="mark" style="display:flex"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="18" r="11" fill="var(--pink)"/><path d="M16 7c1-3 4-5 8-4-1 4-4 5-8 4Z" fill="var(--plum)"/><circle cx="12" cy="15" r="2.2" fill="#fff" opacity=".45"/></svg></span><span id="nametext"><span id="shopname">อากงผลไม้ตลาดไท</span><small>ระบบขายหน้าร้าน</small></span></h1>
     <span class="pill" id="samplepill">ข้อมูลตัวอย่าง</span>
     <span class="sp"></span>
     <span class="date num" id="today"></span>
@@ -260,82 +256,42 @@ label.f input{border:1px solid var(--line);background:var(--bg);border-radius:10
 <script src="sync.js"></script>
 <script>
 const defaultCats=()=>[
-  {id:'prod', name:'ผลผลิตจากสวน', color:'var(--c-prod)'},
-  {id:'gift', name:'ของฝาก',       color:'var(--c-gift)'},
-  {id:'drink',name:'เครื่องดื่ม',    color:'var(--c-drink)'},
-  {id:'rent', name:'เช่าชุด',       color:'var(--c-rent)'}
+  {id:'thai', name:'ผลไม้ไทย',     color:'var(--c-prod)'},
+  {id:'imp',  name:'ผลไม้นำเข้า',   color:'var(--c-rent)'},
+  {id:'cut',  name:'ผลไม้ตัดพร้อมทาน', color:'var(--c-drink)'},
+  {id:'gift', name:'กระเช้า/ของฝาก', color:'var(--c-gift)'}
 ];
 const PALETTE=['var(--c-5)','var(--c-6)','var(--c-7)','var(--c-prod)','var(--c-gift)','var(--c-drink)'];
 let CATS={};
-function dueOf(r){return r.due||r.time+(S.rentHours||2)*3600e3}
-function syncCats(){if(S.rentHours==null)S.rentHours=2;if(!S.logoSet){S.logo=SHOP_LOGO;S.logoWide=true;S.logoSet=1;save()}if(!S.cats||!S.cats.length)S.cats=defaultCats();CATS={};S.cats.forEach(c=>CATS[c.id]=c)}
-const KEY = 'suanbuay-pos-v2';
+function syncCats(){if(!S.cats||!S.cats.length)S.cats=defaultCats();CATS={};S.cats.forEach(c=>CATS[c.id]=c)}
+const KEY = 'agong-fruit-v1';
 
+const FRUIT_IMG=['mango','durian','mangosteen','pomelo','grapes','apple','mandarin','watermelon','pineapple','mixed','basket-s','basket-l'];
 function sample(){
   const now = Date.now(), h = 3600e3;
   const P = [
-    ['prod','บ๊วยสด (1 กก.)',120,24],['prod','ลูกพลับ (แพ็ค)',90,18],['prod','สตรอว์เบอร์รี (กล่อง)',150,9],['prod','ผักสลัดออร์แกนิก',60,15],
-    ['gift','บ๊วยแช่อิ่ม',99,40],['gift','แยมบ๊วย',85,22],['gift','ชาดอกไม้แห้ง',120,14],['gift','พวงกุญแจไม้',39,3],
-    ['drink','น้ำบ๊วยโซดา',45,60],['drink','กาแฟเย็น',55,50],['drink','ชาเย็น',45,50],['drink','น้ำเปล่า',15,80],
-    ['rent','ชุดกี่เพ้าแดง',200,4,500,'C01'],['rent','ชุดฮั่นฝู',300,3,1000,'C02'],['rent','ชุดยูกาตะ',250,5,500,'C03'],['rent','ชุดชาวเขา',150,6,300,'C04']
-  ].map((r,i)=>({id:'p'+i,cat:r[0],name:r[1],price:r[2],stock:r[3],deposit:r[4]||0,code:r[5]||''}));
+    ['thai','มะม่วงน้ำดอกไม้ (กก.)',120,20],['thai','ทุเรียนหมอนทอง (กก.)',180,15],['thai','มังคุด (กก.)',80,25],['thai','ส้มโอขาวน้ำผึ้ง (ลูก)',90,12],
+    ['imp','องุ่นไชน์มัสแคท (แพ็ค)',290,10],['imp','แอปเปิลฟูจิ (ลูก)',25,60],['imp','ส้มแมนดาริน (กก.)',110,18],
+    ['cut','แตงโมตัด (ถ้วย)',30,30],['cut','สับปะรดตัด (ถ้วย)',30,30],['cut','ผลไม้รวม (กล่อง)',59,20],
+    ['gift','กระเช้าผลไม้ เล็ก',590,4],['gift','กระเช้าผลไม้ ใหญ่',990,3]
+  ].map((r,i)=>({id:'p'+i,cat:r[0],name:r[1],price:r[2],stock:r[3],deposit:0,code:'',img:'img/fruit/'+FRUIT_IMG[i]+'.svg'}));
   const it=(pid,qty)=>{const p=P.find(x=>x.id===pid);return {pid,name:p.name,cat:p.cat,price:p.price,qty}};
   const sales=[
-    {id:'s1',time:now-5*h,items:[it('p8',2),it('p4',1)],method:'cash'},
-    {id:'s2',time:now-4*h,items:[it('p0',2),it('p5',1)],method:'pp'},
-    {id:'s3',time:now-2.5*h,items:[it('p9',3),it('p11',2)],method:'pp'},
-    {id:'s4',time:now-1*h,items:[it('p1',1),it('p6',1),it('p10',1)],method:'cash'}
+    {id:'s1',time:now-5*h,items:[it('p0',2),it('p7',1)],method:'cash'},
+    {id:'s2',time:now-4*h,items:[it('p4',1),it('p2',1)],method:'pp'},
+    {id:'s3',time:now-2.5*h,items:[it('p9',3),it('p5',4)],method:'pp'},
+    {id:'s4',time:now-1*h,items:[it('p1',2),it('p10',1)],method:'cash'}
   ].map(s=>({...s,total:s.items.reduce((a,b)=>a+b.price*b.qty,0)}));
-  const rentals=[
-    {id:'r1',time:now-3*h,due:now-3*h+2*h+60e3,hours:2,pid:'p13',name:'ชุดฮั่นฝู',customer:'คุณนก',phone:'089-111-2222',qty:1,fee:300,deposit:1000,method:'pp',status:'out'},
-    {id:'r2',time:now-4.5*h,pid:'p12',name:'ชุดกี่เพ้าแดง',customer:'คุณแอน',phone:'081-333-4444',qty:2,fee:200,deposit:500,method:'cash',status:'returned',returnTime:now-2*h,deduct:0,refundMethod:'cash'}
-  ];
-  P[13].stock -= 1;
+  const rentals=[];
   return {products:P,sales,rentals,ppid:'0812345678'};
 }
 function load(){try{const s=localStorage.getItem(KEY);if(s)return JSON.parse(s)}catch(e){}return {products:[],sales:[],rentals:[],ppid:'0812345678',live:true,cats:[]}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));Sync.menuTouch();return true}catch(e){return false}}
 let S = load();
-/* ---------- สินค้าร้าน (ใส่ให้อัตโนมัติ) ---------- */
-const SEED_V=1;
-const SEED_CATS=[
-  {id:'plum', name:'ผลิตภัณฑ์บ๊วย', color:'var(--c-prod)'},
-  {id:'rent', name:'ฮั่นฝูผู้หญิง', color:'var(--c-rent)', rent:true, pre:'H', n:15},
-  {id:'rentM',name:'ฮั่นฝูผู้ชาย', color:'var(--c-7)', rent:true, pre:'M', n:4},
-  {id:'rentC',name:'ฮั่นฝูเด็ก', color:'var(--c-gift)', rent:true, pre:'C', n:7},
-  {id:'rentK',name:'กิโมโน/ยูกาตะ', color:'var(--c-5)', rent:true, pre:'K', n:8},
-  {id:'rentF',name:'พัดถ่ายรูป', color:'var(--c-drink)', rent:true, pre:'F', n:6},
-  {id:'rentA',name:'มงกุฎ·กิ๊บ·ปิ่น', color:'var(--c-6)', rent:true, pre:'A', n:8},
-  {id:'rentW',name:'วิกผม', color:'var(--c-rent)', rent:true, pre:'W', n:9}
-];
-const SEED_GOODS=['บ๊วยหวาน 250g','บ๊วยดองเค็ม 500g','ไซรัปบ๊วย 350ml','ไซรัปบ๊วย 750ml'];
-const SAMPLE_NAMES=['บ๊วยสด (1 กก.)','ลูกพลับ (แพ็ค)','สตรอว์เบอร์รี (กล่อง)','ผักสลัดออร์แกนิก','บ๊วยแช่อิ่ม','แยมบ๊วย','ชาดอกไม้แห้ง','พวงกุญแจไม้','น้ำบ๊วยโซดา','กาแฟเย็น','ชาเย็น','น้ำเปล่า','ชุดกี่เพ้าแดง','ชุดฮั่นฝู','ชุดยูกาตะ','ชุดชาวเขา'];
-function seedShop(){
-  if((S.seedV||0)>=SEED_V)return;
-  S.products=S.products||[];S.sales=S.sales||[];S.rentals=S.rentals||[];
-  // ลบสินค้าตัวอย่าง และยอดขายตัวอย่าง (เก็บของที่ร้านเพิ่มเองไว้ทั้งหมด)
-  const isSample=p=>/^p\d+$/.test(p.id)&&SAMPLE_NAMES.includes(p.name);
-  const gone=new Set(S.products.filter(isSample).map(p=>p.id));
-  S.products=S.products.filter(p=>!gone.has(p.id));
-  S.sales=S.sales.filter(x=>!/^s[1-4]$/.test(x.id));
-  S.rentals=S.rentals.filter(x=>!/^r[12]$/.test(x.id));
-  cart=[];S.live=true;
-  // หมวด: ตัดหมวดตัวอย่างที่ว่าง แล้วเพิ่มหมวดร้าน
-  S.cats=(S.cats&&S.cats.length?S.cats:defaultCats()).filter(c=>!['prod','gift','drink'].includes(c.id)||S.products.some(p=>p.cat===c.id));
-  SEED_CATS.forEach(sc=>{const {pre,n,...c}=sc;const ex=S.cats.find(x=>x.id===c.id);if(ex)Object.assign(ex,c);else S.cats.push(c)});
-  const order=SEED_CATS.map(c=>c.id);S.cats.sort((a,b)=>(order.indexOf(a.id)+1||99)-(order.indexOf(b.id)+1||99));
-  // สินค้า
-  SEED_GOODS.forEach(name=>{if(!S.products.some(p=>p.name===name))S.products.push({id:uid(),cat:'plum',name,price:0,stock:0,deposit:0,code:'',img:''})});
-  SEED_CATS.filter(c=>c.rent).forEach(c=>{for(let i=1;i<=c.n;i++){const code=c.pre+String(i).padStart(2,'0');
-    const ex=S.products.find(p=>p.code===code);
-    if(ex){if(!ex.img)ex.img='img/rent/'+code+'.jpg';continue}
-    S.products.push({id:uid(),cat:c.id,name:c.name,price:0,stock:1,deposit:0,code,img:'img/rent/'+code+'.jpg'})}});
-  S.seedV=SEED_V;save();
-}
-const isRent=cat=>cat==='rent'||!!CATS[cat]?.rent;
 let view='sell', filter='all', cart=[], q='';
 const uid=()=>Math.random().toString(36).slice(2,9);
-seedShop();
+const isRent=()=>false;
+if(!S.started){S.started=1;if(!(S.products||[]).length){const smp=sample();S.products=smp.products.map(p=>({...p,id:uid()}));S.cats=defaultCats()}save()}
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -380,16 +336,14 @@ function maskId(d){d=String(d).replace(/\D/g,'');return d.length>4?'x'.repeat(d.
 const ICON={
   orders:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 8h6M9 12h6M9 16h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
   sell:'<path d="M3 4h2l2.4 11h11L21 7H6.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="9" cy="19.5" r="1.5" fill="currentColor"/><circle cx="17" cy="19.5" r="1.5" fill="currentColor"/>',
-  rent:'<path d="M8 3 4 6l2 4 2-1v12h8V9l2 1 2-4-4-3c0 2-1.8 3-4 3S8 5 8 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
   stock:'<path d="M3 8 12 3l9 5v9l-9 5-9-5Z M3 8l9 5 9-5 M12 13v9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
   sum:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
   set:'<circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'
 };
 function renderTabs(){
-  const out=S.rentals.filter(r=>r.status==='out').length, late=S.rentals.filter(r=>r.status==='out'&&Date.now()>dueOf(r)).length;
-  const t=[['sell','ขาย'],...(Sync.showTab()?[['orders','ออเดอร์']]:[]),['rent','เช่าชุด'],['stock','สต็อก'],['sum','สรุปยอด'],['set','ตั้งค่า']];
+  const t=[['sell','ขาย'],...(Sync.showTab()?[['orders','ออเดอร์']]:[]),['stock','สต็อก'],['sum','สรุปยอด'],['set','ตั้งค่า']];
   const no=Sync.count();
-  $('#tabs').innerHTML=t.map(([k,n])=>`<button data-tab="${k}" ${view===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>${n}${k==='rent'&&out?`<span class="badge num" ${late?'style="background:var(--warn);color:var(--on-warn)"':''}>${out}</span>`:''}${k==='orders'&&no?`<span class="badge num" style="background:var(--warn);color:var(--on-warn)">${no}</span>`:''}</button>`).join('');
+  $('#tabs').innerHTML=t.map(([k,n])=>`<button data-tab="${k}" ${view===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>${n}${k==='orders'&&no?`<span class="badge num" style="background:var(--warn);color:var(--on-warn)">${no}</span>`:''}</button>`).join('');
 }
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;view=b.dataset.tab;render();$('#main').scrollTop=0});
 
@@ -408,39 +362,22 @@ function renderSell(){
   const list=S.products;
   const chips=[['all','ทั้งหมด','var(--ink)'],...Object.entries(CATS).map(([k,c])=>[k,c.name,c.color])];
   return `<div class="sell"><div>
-    ${searchBox('ค้นหาชื่อหรือรหัส เช่น H01, บ๊วย')}
+    ${searchBox('ค้นหาชื่อผลไม้ เช่น มะม่วง, ทุเรียน')}
     <div class="chips" role="group" aria-label="หมวดสินค้า">${chips.map(([k,n,c])=>`<button class="chip" data-filter="${k}" aria-pressed="${filter===k}">${k!=='all'?`<span class="dot" style="background:${c}"></span>`:''}${n}</button>`).join('')}</div>
     <div class="grid">${list.map(p=>{
       const inCart=cart.find(c=>c.pid===p.id)?.qty||0;
-      const rent=isRent(p.cat);
-      const left=p.stock-inCart, away=rent&&Sync.busyElsewhere(p);
-      return `<button class="prod" style="--cat:${CATS[p.cat].color}" data-prod="${p.id}" data-cat="${p.cat}" data-q="${esc(qKey(p))}" ${left<=0||away?'disabled':''}>
+      const left=p.stock-inCart;
+      return `<button class="prod" style="--cat:${CATS[p.cat].color}" data-prod="${p.id}" data-cat="${p.cat}" data-q="${esc(qKey(p))}" ${left<=0?'disabled':''}>
         ${p.img?`<img class="ph" src="${p.img}" alt="">`:''}${inCart?`<span class="inCart num">${inCart}</span>`:''}
         ${p.code?`<span class="code num">รหัส ${esc(p.code)}</span>`:''}<span class="nm">${esc(p.name)}</span>
-        <span class="pr num">${baht(p.price)}${rent?` <small>+ มัดจำ ${baht(p.deposit)}</small>`:''}</span>
-        <span class="st num ${left<=3||away?'low':''}">${away?'เช่าอยู่ (เครื่องอื่น)':left<=0?(rent?'ชุดออกหมด':'หมด'):(rent?`ว่าง ${left} ชุด`:`เหลือ ${left}`)}</span>
+        <span class="pr num">${baht(p.price)}</span>
+        <span class="st num ${left<=3?'low':''}">${left<=0?'หมด':`เหลือ ${left}`}</span>
       </button>`}).join('')}</div><div class="empty" id="noresult" hidden></div>
     ${cart.length?`<button class="cartbar" data-act="opencart"><span class="ct num">ตะกร้า ${cartCount()} ชิ้น</span><b class="num">${baht(cartTotal())}</b></button>`:''}
   </div>
   <aside class="cart-col cart"><h2>ตะกร้า</h2>${cartHTML()}</aside></div>`;
 }
 
-/* ---------- Rentals ---------- */
-function renderRent(){
-  const out=S.rentals.filter(r=>r.status==='out').sort((a,b)=>dueOf(a)-dueOf(b));
-  const back=S.rentals.filter(r=>r.status==='returned'&&isToday(r.returnTime)).sort((a,b)=>b.returnTime-a.returnTime);
-  const held=out.reduce((a,r)=>a+r.deposit*r.qty,0);
-  return `<div class="panel"><div class="kv"><span>ชุดที่ยังไม่คืน</span><b class="num">${out.reduce((a,r)=>a+r.qty,0)} ชุด</b></div>
-    <div class="kv"><span>มัดจำที่ถืออยู่</span><b class="num">${baht(held)}</b></div></div>
-  <div class="panel"><h2>ยังไม่คืน</h2>${out.length?out.map(r=>{const over=Date.now()>dueOf(r);
-    return `<div class="rent"><div><span class="who">${esc(r.customer||'ไม่ระบุชื่อ')}</span> <span class="tag ${over?'late':'out'}">${over?'ครบเวลาแล้ว':'กำลังเช่า'}</span> <span class="cd" data-due="${dueOf(r)}"></span></div>
-    <button class="btn primary" data-return="${r.id}" style="grid-row:span 2">คืนชุด</button>
-    <div class="meta num">${esc(r.name)} × ${r.qty} · ออก ${tm(r.time)} · ครบ ${tm(dueOf(r))} · มัดจำ ${baht(r.deposit*r.qty)}${r.phone?` · ${esc(r.phone)}`:''}</div></div>`}).join(''):`<div class="empty">ไม่มีชุดค้างคืน</div>`}
-    <p class="note">เริ่มเช่าชุดใหม่ได้จากหน้า "ขาย" หมวดเช่าชุด</p></div>
-  <div class="panel"><h2>คืนแล้ววันนี้</h2>${back.length?back.map(r=>`<div class="rent"><div><span class="who">${esc(r.customer||'ไม่ระบุชื่อ')}</span> <span class="tag back">คืนแล้ว</span></div>
-    <div class="num" style="grid-row:span 2;text-align:right">คืนมัดจำ<br>${baht(r.deposit*r.qty-(r.deduct||0))}</div>
-    <div class="meta num">${esc(r.name)} × ${r.qty} · ${tm(r.time)}–${tm(r.returnTime)}${r.deduct?` · หัก ${baht(r.deduct)}`:''}</div></div>`).join(''):`<div class="empty">ยังไม่มี</div>`}</div>`;
-}
 
 const qKey=p=>[p.code,p.name,CATS[p.cat]?.name].join(' ').toLowerCase();
 const searchBox=ph=>`<label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="${ph}" value="${esc(q)}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="ค้นหาสินค้า"></label>`;
@@ -457,9 +394,9 @@ function applySearch(){
 /* ---------- Stock ---------- */
 function renderStock(){
   return `<div class="panel"><div class="panelhd"><h2 style="margin:0">สินค้าและสต็อก</h2><span style="display:flex;gap:8px"><button class="btn ghost" data-act="cats">หมวด</button><button class="btn primary" data-act="newprod">+ เพิ่มสินค้า</button></span></div>${searchBox('ค้นหาสินค้าในสต็อก')}<div class="empty" id="noresult" hidden></div>${Object.entries(CATS).map(([k,c])=>`<div class="stockgroup"><h3>${c.name}</h3>${S.products.filter(p=>p.cat===k).map(p=>
-    `<div class="stockrow" data-q="${esc(qKey(p))}"><span class="th" style="--c:${c.color}">${p.img?`<img src="${p.img}" alt="">`:''}</span><button class="editbtn" data-edit="${p.id}"><div>${p.code?esc(p.code)+' ':''}${esc(p.name)}</div><div class="sub num">${baht(p.price)}${p.deposit?` · มัดจำ ${baht(p.deposit)}`:''} · <span style="color:var(--plum)">แก้ไข</span></div></button>
+    `<div class="stockrow" data-q="${esc(qKey(p))}"><span class="th" style="--c:${c.color}">${p.img?`<img src="${p.img}" alt="">`:''}</span><button class="editbtn" data-edit="${p.id}"><div>${p.code?esc(p.code)+' ':''}${esc(p.name)}</div><div class="sub num">${baht(p.price)} · <span style="color:var(--plum)">แก้ไข</span></div></button>
     <div class="step"><button data-sdec="${p.id}" aria-label="ลดสต็อก">−</button><span class="num" style="min-width:34px;${p.stock<=3?'color:var(--warn);font-weight:600':''}">${p.stock}</span><button data-sinc="${p.id}" aria-label="เพิ่มสต็อก">+</button></div></div>`).join('')}</div>`).join('')}
-  <p class="note">แตะชื่อสินค้าเพื่อใส่รูป แก้ราคา หรือลบสินค้า ขายแล้วระบบตัดสต็อกให้เอง ปุ่ม + − ใช้ตอนเติมของหรือนับของจริงไม่ตรง ชุดเช่าจะนับเฉพาะชุดที่ว่างอยู่</p></div>`;
+  <p class="note">แตะชื่อสินค้าเพื่อใส่รูป แก้ราคา หรือลบสินค้า ขายแล้วระบบตัดสต็อกให้เอง ปุ่ม + − ใช้ตอนเติมของหรือนับของจริงไม่ตรง</p></div>`;
 }
 
 /* ---------- Summary ---------- */
@@ -467,33 +404,20 @@ function daySummary(){
   const sales=S.sales.filter(s=>onDay(s.time));
   const byCat=Object.fromEntries(Object.keys(CATS).map(k=>[k,0])), byMethod={cash:0,pp:0};
   sales.forEach(s=>{s.items.forEach(i=>byCat[i.cat]=(byCat[i.cat]||0)+i.price*i.qty);byMethod[s.method]+=s.total});
-  let depIn=0,depOut=0,kept=0;
-  S.rentals.forEach(r=>{
-    if(onDay(r.time)){byCat.rent+=r.fee*r.qty;depIn+=r.deposit*r.qty;byMethod[r.method]+=(r.fee+r.deposit)*r.qty}
-    if(r.status==='returned'&&onDay(r.returnTime)){const ref=r.deposit*r.qty-(r.deduct||0);depOut+=ref;kept+=r.deduct||0;byMethod[r.refundMethod]-=ref}
-  });
-  byCat.rent+=kept;
   const revenue=Object.values(byCat).reduce((a,b)=>a+b,0);
   const tx=[...sales.map(s=>({t:s.time,label:s.items.map(i=>`${i.name}×${i.qty}`).join(', '),m:s.method,amt:s.total,k:'s:'+s.id})),
-    ...S.rentals.filter(r=>onDay(r.time)).map(r=>({t:r.time,label:`เช่า ${r.name}×${r.qty} (${r.customer||'-'}) รวมมัดจำ`,m:r.method,amt:(r.fee+r.deposit)*r.qty,k:'r:'+r.id})),
-    ...S.rentals.filter(r=>r.status==='returned'&&onDay(r.returnTime)).map(r=>({t:r.returnTime,label:`คืนมัดจำ ${r.name} (${r.customer||'-'})`,m:r.refundMethod,amt:-(r.deposit*r.qty-(r.deduct||0))}))
   ].sort((a,b)=>b.t-a.t);
-  return {sales,byCat,byMethod,depIn,depOut,revenue,tx};
+  return {sales,byCat,byMethod,revenue,tx};
 }
 function renderSum(){
   const d=daySummary(); const max=Math.max(1,...Object.values(d.byCat));
-  const held=S.rentals.filter(r=>r.status==='out').reduce((a,r)=>a+r.deposit*r.qty,0);
-  return dayNav()+`<div class="cols"><div class="panel"><div class="note">รายได้${dayWord()} (ไม่รวมมัดจำ)</div><div class="hero-num num">${baht(d.revenue)}</div>
-    <div class="note num">${d.sales.length} บิลขาย · ${S.rentals.filter(r=>onDay(r.time)).length} รายการเช่า</div>
+  return dayNav()+`<div class="cols"><div class="panel"><div class="note">รายได้${dayWord()}</div><div class="hero-num num">${baht(d.revenue)}</div>
+    <div class="note num">${d.sales.length} บิลขาย</div>
     <div style="margin-top:14px">${Object.entries(CATS).map(([k,c])=>`<div class="bar"><span>${c.name}</span><div class="track"><div class="fill" style="width:${d.byCat[k]/max*100}%;background:${c.color}"></div></div><span class="num">${baht(d.byCat[k])}</span></div>`).join('')}</div></div>
   <div class="panel"><h2>เงินเข้าจริง${dayWord()}</h2>
     <div class="kv"><span>เงินสดในลิ้นชัก</span><b class="num">${baht(d.byMethod.cash)}</b></div>
     <div class="kv"><span>พร้อมเพย์</span><b class="num">${baht(d.byMethod.pp)}</b></div>
     <hr style="border:0;border-top:1px solid var(--line);margin:10px 0">
-    <div class="kv"><span class="m">รับมัดจำ</span><span class="num">${baht(d.depIn)}</span></div>
-    <div class="kv"><span class="m">คืนมัดจำ</span><span class="num">−${baht(d.depOut)}</span></div>
-    <div class="kv"><span class="m">มัดจำที่ยังถืออยู่</span><span class="num">${baht(held)}</span></div>
-    <p class="note">ยอดเงินสดและพร้อมเพย์รวมมัดจำที่รับและคืนแล้ว ใช้เทียบกับเงินในลิ้นชักและแอปธนาคารตอนปิดร้าน</p></div></div>
   <div class="panel"><h2>รายการ${dayWord()}</h2>${d.tx.length?d.tx.map(x=>`<${x.k?'button':'div'} class="tx" ${x.k?`data-rcpt="${x.k}"`:''}><span class="t num">${tm(x.t)}</span><div style="min-width:0"><div>${esc(x.label)}</div><div class="d">${methodName(x.m)}${x.k?' · <span style="color:var(--plum)">ดูใบเสร็จ</span>':''}</div></div><span class="num" ${x.amt<0?'style="color:var(--warn)"':''}>${x.amt<0?'−'+baht(-x.amt):baht(x.amt)}</span></${x.k?'button':'div'}>`).join(''):`<div class="empty">ยังไม่มีรายการ</div>`}</div>`;
 }
 
@@ -501,7 +425,7 @@ function renderSum(){
 let resetArmed=false, liveArmed=false, rmPinArmed=false;
 /* ---------- Owner PIN ---------- */
 const LOCKED_VIEWS=['stock','sum','set']; let unlockedUntil=0, pinBuf='', pinBad=false;
-async function hashPin(pin){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('suanbuay:'+pin));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function hashPin(pin){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('agong:'+pin));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 const isLocked=()=>!!S.pinHash&&Date.now()>unlockedUntil;
 function renderLock(){
   return `<div class="lock"><h2>ใส่ PIN เจ้าของ</h2><p class="note" style="margin:0">หน้านี้สำหรับเจ้าของร้าน คนช่วยขายใช้หน้าขายและเช่าชุดได้ตามปกติ</p>
@@ -519,28 +443,24 @@ function pinPanel(){
 function renderSet(){
   return pinPanel()+Sync.panel()+`<div class="panel stack"><h2>รับเงินพร้อมเพย์</h2>
     <label class="f">เบอร์มือถือหรือเลขบัตรประชาชนที่ผูกพร้อมเพย์<input id="ppid" inputmode="numeric" value="${esc(S.ppid)}"></label>
-    ${S.ppid==='0812345678'?`<div class="warnbox">ตอนนี้เป็นเบอร์ตัวอย่าง อย่าให้ลูกค้าสแกนจ่ายจริงจนกว่าจะเปลี่ยนเป็นเบอร์ของสวน</div>`:''}
+    ${S.ppid==='0812345678'?`<div class="warnbox">ตอนนี้เป็นเบอร์ตัวอย่าง อย่าให้ลูกค้าสแกนจ่ายจริงจนกว่าจะเปลี่ยนเป็นเบอร์ของร้าน</div>`:''}
     <button class="btn primary" data-act="saveppid">บันทึกเบอร์</button></div>
   <div class="panel stack"><h2>โลโก้ร้าน</h2>
     <div class="imgpick"><div class="logoprev" ${S.logoWide&&S.logo?'style="width:170px"':''}>${S.logo?`<img src="${S.logo}" alt="โลโก้ร้าน">`:'<span class="note">ยังไม่มี</span>'}</div>
-      <div class="stack" style="gap:8px;flex:1"><label class="btn ghost" for="logoimg">${S.logo?'เปลี่ยนโลโก้':'ใส่โลโก้'}</label>${S.logo?'<button class="btn ghost" data-act="rmlogo">ใช้ดอกบ๊วยกับชื่อตัวหนังสือแทน</button>':''}${S.logo!==SHOP_LOGO?'<button class="btn ghost" data-act="deflogo">ใช้โลโก้สวนบ๊วย</button>':''}<input id="logoimg" class="vh" type="file" accept="image/*"></div></div>
+      <div class="stack" style="gap:8px;flex:1"><label class="btn ghost" for="logoimg">${S.logo?'เปลี่ยนโลโก้':'ใส่โลโก้'}</label>${S.logo?'<button class="btn ghost" data-act="rmlogo">ใช้ชื่อตัวหนังสือแทน</button>':''}<input id="logoimg" class="vh" type="file" accept="image/*"></div></div>
     <p class="note" style="margin:0">โลโก้จะขึ้นที่หัวแอปและบนใบเสร็จ ใช้รูปพื้นใสหรือพื้นขาวจะสวยที่สุด</p></div>
   <div class="panel stack"><h2>ใบเสร็จ</h2>
     <div class="kv" style="align-items:center"><span>เปิดหน้าบันทึกรูปทันทีหลังรับเงิน</span><button class="btn ${S.autoSave!==false?'primary':'ghost'} sm" data-act="autosave">${S.autoSave!==false?'เปิดอยู่':'ปิดอยู่'}</button></div>
     <p class="note" style="margin:0">iPhone ไม่อนุญาตให้เว็บแอปบันทึกรูปเองเงียบๆ แอปจะเปิดหน้าแชร์ขึ้นมาให้ แตะ "บันทึกรูปภาพ" ครั้งเดียว ถ้าหน้าแชร์ไม่ขึ้นเอง ให้กดปุ่ม "บันทึกลงรูปภาพ" ใต้ใบเสร็จ</p></div>
-  <div class="panel stack"><h2>เวลาเช่าชุด</h2>
-    <label class="f">เวลาเช่าเริ่มต้น (ชั่วโมง)<input id="rhours" inputmode="decimal" value="${esc(S.rentHours)}"></label>
-    <p class="note" style="margin:0">ตอนเช่าเปลี่ยนเวลาเป็นรายคนได้ พอครบเวลาจะมีแถบแจ้งเตือนพร้อมเสียง</p>
-    <button class="btn primary" data-act="saverh">บันทึกเวลาเช่า</button></div>
   <div class="panel stack"><h2>หมวดสินค้า</h2>
     <p class="note" style="margin:0">มี ${S.cats.length} หมวด: ${S.cats.map(c=>esc(c.name)).join(', ')}</p>
     <button class="btn primary" data-act="cats">จัดการหมวด (เพิ่ม แก้ชื่อ ลบ)</button></div>
   <div class="panel stack"><h2>เมนูลูกค้า (สแกน QR)</h2>
-    <p class="note" style="margin:0">ลูกค้าสแกน QR ที่โต๊ะ ดูรูป ราคา แล้วเลือกรายการโชว์พนักงาน เมนูใช้สินค้า ราคา และรูปจากแอปนี้ ลิงก์ที่ลูกค้าเห็นคือ suanbuay-ulong.pages.dev/menu/</p>
-    <a class="btn ghost" href="https://suanbuay-ulong.pages.dev/menu/" target="_blank" rel="noopener">เปิดดูหน้าเมนู</a>
-    <a class="btn ghost" href="menu/qr.html" target="_blank" rel="noopener">QR สำหรับพิมพ์ติดโต๊ะ</a>
+    <p class="note" style="margin:0">ลูกค้าสแกน QR ที่ร้านหรือจากโปสเตอร์ ดูรูป ราคา แล้วเลือกรายการโชว์พนักงาน เมนูใช้สินค้า ราคา และรูปจากแอปนี้ ลิงก์อยู่ในหน้า QR สำหรับพิมพ์</p>
+    <a class="btn ghost" href="menu/" target="_blank" rel="noopener">เปิดดูหน้าเมนู</a>
+    <a class="btn ghost" href="menu/qr.html" target="_blank" rel="noopener">QR สำหรับพิมพ์ติดร้าน</a>
     <button class="btn primary" data-act="exportmenu">ส่งออกไฟล์เมนู (menu.json)</button>
-    <p class="note" style="margin:0">ถ้าเข้าสู่ระบบออนไลน์และเปิด "ใช้เครื่องนี้อัปเดตเมนูลูกค้า" ไว้ เมนูจะเปลี่ยนตามแอปนี้เอง ไม่ต้องส่งออกไฟล์ ถ้าไม่ได้ใช้ระบบออนไลน์: แก้ราคาหรือรูปแล้ว กดส่งออกไฟล์เมนู แล้ว<a href="https://github.com/chengmumli/suanbuay-pos/upload/main/menu" target="_blank" rel="noopener">อัปโหลดทับในโฟลเดอร์ menu บน GitHub</a> หรือส่งไฟล์ให้ Claude อัปเดตให้ ประมาณ 1–2 นาทีเมนูจะเปลี่ยน</p></div>
+    <p class="note" style="margin:0">ถ้าเข้าสู่ระบบออนไลน์และเปิด "ใช้เครื่องนี้อัปเดตเมนูลูกค้า" ไว้ เมนูจะเปลี่ยนตามแอปนี้เอง ไม่ต้องส่งออกไฟล์ ถ้าไม่ได้ใช้ระบบออนไลน์: แก้ราคาหรือรูปแล้ว กดส่งออกไฟล์เมนู แล้ว<a href="https://github.com/chengmumli/agong-fruit/upload/main/menu" target="_blank" rel="noopener">อัปโหลดทับในโฟลเดอร์ menu บน GitHub</a> หรือส่งไฟล์ให้ Claude อัปเดตให้ ประมาณ 1–2 นาทีเมนูจะเปลี่ยน</p></div>
   <div class="panel stack"><h2>สำรองข้อมูล</h2>
     <p class="note" style="margin:0">สำรองล่าสุด: ${S.lastBackup?dt(S.lastBackup):'ยังไม่เคย'} · ใช้พื้นที่ ${storageUsed()} แนะนำสำรองทุกสัปดาห์ เก็บไว้ใน Files, LINE หรืออีเมล</p>
     <button class="btn primary" data-act="exportjson">สำรองข้อมูลทั้งหมด (ไฟล์สำรอง)</button>
@@ -551,7 +471,7 @@ function renderSet(){
     <p class="note" style="margin:0">ถึงเวลาจะมีแถบเตือนด้านบน แตะ "สำรองตอนนี้" แล้วเลือก "บันทึกไปยัง ไฟล์" ครั้งแรกเลือกโฟลเดอร์ไว้ ครั้งต่อไป iPhone จะจำโฟลเดอร์เดิม ถ้าลืมสำรองเมื่อวาน แถบจะขึ้นตั้งแต่เปิดแอป</p></div></div>
   <div class="panel stack"><h2>ข้อมูลในเครื่องนี้</h2>
     ${S.live?'':`<button class="btn primary" data-act="golive">${liveArmed?'แตะอีกครั้งเพื่อยืนยัน':'เริ่มใช้งานจริง (ล้างยอดขายตัวอย่าง)'}</button>
-    <p class="note" style="margin:0">ล้างบิลขายและการเช่าตัวอย่างทั้งหมด แต่เก็บรายการสินค้าไว้ให้แก้ชื่อ ราคา รูปต่อได้ แนะนำให้ตั้งเบอร์พร้อมเพย์ก่อน</p>`}
+    <p class="note" style="margin:0">ล้างบิลขายตัวอย่างทั้งหมด แต่เก็บรายการสินค้าไว้ให้แก้ชื่อ ราคา รูปต่อได้ แนะนำให้ตั้งเบอร์พร้อมเพย์ก่อน</p>`}
     <div class="warnbox">ตอนนี้ข้อมูลเก็บอยู่ในเครื่องนี้เครื่องเดียว ยังไม่ซิงก์ข้ามเครื่อง และอาจหายถ้าล้างข้อมูลเว็บใน Safari ช่วงทดลองแนะนำให้จดยอดปิดร้านแต่ละวันไว้ด้วย</div>
     <button class="btn ghost" data-act="reset">${resetArmed?'แตะอีกครั้งเพื่อยืนยันล้างข้อมูล':'ล้างทั้งหมดและกลับไปใช้ข้อมูลตัวอย่าง'}</button></div>`;
 }
@@ -574,46 +494,28 @@ function checkoutSheet(){
     :`${qrBlock(t)}<button class="btn primary block" data-act="paid">ได้รับเงินแล้ว บันทึกการขาย</button>`}
   </div>`);
 }
-let rentForm={};
-function rentSheet(){
-  const p=prod(rentForm.pid); const total=(p.price+p.deposit)*rentForm.qty;
-  openSheet(head('เช่า '+(p.code?esc(p.code)+' ':'')+esc(p.name),`ค่าเช่า ${baht(p.price)} · มัดจำ ${baht(p.deposit)} ต่อชุด · ว่าง ${p.stock} ชุด`)+`<div class="stack">
-    <label class="f">ชื่อลูกค้า<input id="rname" value="${esc(rentForm.customer||'')}" autocomplete="off"></label>
-    <label class="f">เบอร์โทร<input id="rphone" inputmode="tel" value="${esc(rentForm.phone||'')}" autocomplete="off"></label>
-    <div class="kv"><span>จำนวนชุด</span><div class="step"><button data-rq="-1" aria-label="ลด">−</button><span class="num">${rentForm.qty}</span><button data-rq="1" aria-label="เพิ่ม">+</button></div></div>
-    <div class="stack" style="gap:6px"><span class="note">เวลาเช่า (ครบเวลา ${tm(Date.now()+rentForm.hours*3600e3)} น.)</span><div class="hours">${[1,1.5,2,3,4,8].map(h=>`<button data-rh="${h}" aria-pressed="${rentForm.hours===h}">${h===8?'ทั้งวัน (8 ชม.)':h+' ชม.'}</button>`).join('')}</div></div>
-    <div class="kv"><span class="m">ค่าเช่า</span><span class="num">${baht(p.price*rentForm.qty)}</span></div>
-    <div class="kv"><span class="m">มัดจำ (คืนตอนคืนชุด)</span><span class="num">${baht(p.deposit*rentForm.qty)}</span></div>
-    <div class="kv big"><span>เก็บเงินวันนี้</span><b class="num">${baht(total)}</b></div>
-    <div class="seg"><button data-rpay="cash" aria-pressed="${rentForm.method==='cash'}">เงินสด</button><button data-rpay="pp" aria-pressed="${rentForm.method==='pp'}">สแกนพร้อมเพย์</button></div>
-    ${rentForm.method==='pp'?qrBlock(total):''}
-    <button class="btn primary block" data-act="rentpaid">รับเงินแล้ว ให้ลูกค้ายืมชุด</button>
-  </div>`);
-}
 let edForm={}, delArmed=false;
 function editSheet(){
-  const isNew=!edForm.id, rent=isRent(edForm.cat);
+  const isNew=!edForm.id;
   openSheet(head(isNew?'เพิ่มสินค้า':'แก้ไขสินค้า')+`<div class="stack">
     <div class="imgpick">${edForm.img?`<img src="${edForm.img}" alt="รูปสินค้า">`:`<div class="noimg">ยังไม่มีรูป</div>`}
       <div class="stack" style="gap:8px;flex:1"><label class="btn ghost" for="pimg">${edForm.img?'เปลี่ยนรูป':'ใส่รูป'}</label>${edForm.img?'<button class="btn ghost" data-act="rmimg">ลบรูป</button>':''}<input id="pimg" class="vh" type="file" accept="image/*"></div></div>
     <label class="f">ชื่อสินค้า<input id="ename" value="${esc(edForm.name)}" autocomplete="off"></label>
     <div class="note">หมวด</div>
     <div class="seg">${Object.entries(CATS).map(([k,c])=>`<button data-ecat="${k}" aria-pressed="${edForm.cat===k}">${c.name}</button>`).join('')}</div>
-    <div class="row2"><label class="f">${rent?'ค่าเช่า (บาท)':'ราคา (บาท)'}<input id="eprice" inputmode="decimal" value="${esc(edForm.price)}"></label>
-      <label class="f">${rent?'ชุดที่ว่าง':'สต็อก'}<input id="estock" inputmode="numeric" value="${esc(edForm.stock)}"></label></div>
-    ${rent?`<div class="row2"><label class="f">มัดจำ (บาท)<input id="edep" inputmode="decimal" value="${esc(edForm.deposit)}"></label>
-      <label class="f">รหัสชุด<input id="ecode" value="${esc(edForm.code)}" autocomplete="off"></label></div>`:''}
+    <div class="row2"><label class="f">ราคา (บาท)<input id="eprice" inputmode="decimal" value="${esc(edForm.price)}"></label>
+      <label class="f">สต็อก<input id="estock" inputmode="numeric" value="${esc(edForm.stock)}"></label></div>
     <button class="btn primary block" data-act="saveprod">บันทึก</button>
     ${isNew?'':`<button class="btn ghost block" data-act="delprod">${delArmed?'แตะอีกครั้งเพื่อลบสินค้านี้':'ลบสินค้า'}</button>`}
   </div>`);
 }
 let catDel=null;
 function catSheet(){
-  openSheet(head('หมวดสินค้า','แก้ชื่อแล้วกดบันทึก เปิด "เช่า" สำหรับหมวดที่เก็บมัดจำ')+`<div class="stack">
-    ${S.cats.map(c=>{const n=S.products.filter(p=>p.cat===c.id).length,rent=isRent(c.id);return `<div class="catrow catrow2"><span class="dot" style="background:${c.color}"></span>
+  openSheet(head('หมวดสินค้า','แก้ชื่อแล้วกดบันทึก')+`<div class="stack">
+    ${S.cats.map(c=>{const n=S.products.filter(p=>p.cat===c.id).length;return `<div class="catrow catrow2"><span class="dot" style="background:${c.color}"></span>
       <input id="cat-${c.id}" value="${esc(c.name)}" aria-label="ชื่อหมวด" autocomplete="off">
       <button class="btn ghost sm" data-delcat="${c.id}" ${S.cats.length<=1?'disabled':''}>ลบ</button>
-      <div class="catmeta"><span class="note">${n} รายการ</span><button class="chiptog" data-catrent="${c.id}" aria-pressed="${rent}" ${c.id==='rent'?'disabled':''}>${rent?'✓ ':''}หมวดเช่า (มีมัดจำ)</button></div></div>`}).join('')}
+      <div class="catmeta"><span class="note">${n} รายการ</span></div></div>`}).join('')}
     <button class="btn ghost" data-act="addcat">+ เพิ่มหมวด</button>
     <button class="btn primary block" data-act="savecats">บันทึก</button></div>`);
 }
@@ -633,13 +535,12 @@ document.addEventListener('change',e=>{
   if(e.target.id==='sumday'){const v=e.target.value;sumDay=(!v||v>=dayKey(new Date()))?null:v;render();return}
   if(e.target.id==='importfile'){const f=e.target.files&&e.target.files[0];if(!f)return;f.text().then(t=>{
       let j;try{j=JSON.parse(t)}catch(err){toast('อ่านไฟล์ไม่ได้ ต้องเป็นไฟล์สำรองจากแอปนี้');return}
-      const d=j&&j.app==='suanbuay-pos'?j.data:null;
+      const d=j&&j.app==='agong-fruit'?j.data:null;
       if(!d||!Array.isArray(d.products)||!Array.isArray(d.sales)){toast('ไฟล์นี้ไม่ใช่ไฟล์สำรองของแอปนี้');return}
       pendingImport=d;
       openSheet(head('นำข้อมูลกลับ',`ไฟล์สำรองวันที่ ${j.exported?dt(j.exported):'-'}`)+`<div class="stack">
         <div class="kv"><span class="m">สินค้า</span><span class="num">${d.products.length} รายการ</span></div>
         <div class="kv"><span class="m">บิลขาย</span><span class="num">${d.sales.length} บิล</span></div>
-        <div class="kv"><span class="m">รายการเช่าชุด</span><span class="num">${(d.rentals||[]).length} รายการ</span></div>
         <div class="warnbox">ข้อมูลในเครื่องนี้ตอนนี้จะถูกแทนที่ด้วยข้อมูลจากไฟล์ทั้งหมด</div>
         <button class="btn primary block" data-act="doimport">ยืนยันนำข้อมูลกลับ</button></div>`)});e.target.value='';return}
   if(e.target.id==='logoimg'){const file=e.target.files&&e.target.files[0];if(!file)return;const url=URL.createObjectURL(file),im=new Image();
@@ -657,10 +558,8 @@ document.addEventListener('change',e=>{
 const fmt2=n=>Number(n).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
 const dt=t=>new Date(t).toLocaleString('th-TH',{day:'numeric',month:'short',year:'2-digit',hour:'2-digit',minute:'2-digit'});
 function nextNo(){const d=new Date();const pre=String(d.getFullYear()+543).slice(2)+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
-  const n=[...S.sales,...S.rentals].filter(x=>x.no&&x.no.startsWith(pre)).length+1;return pre+'-'+String(n).padStart(3,'0')}
+  const n=S.sales.filter(x=>x.no&&x.no.startsWith(pre)).length+1;return pre+'-'+String(n).padStart(3,'0')}
 function saleRcpt(s){const cash=s.method==='cash';return {title:'ใบเสร็จรับเงิน',no:s.no||s.id.toUpperCase(),date:dt(s.time),lines:s.items,extra:[],total:s.total,method:methodName(s.method),received:cash?s.received:null,change:cash?s.received-s.total:null}}
-function rentRcpt(r){const code=prod(r.pid)?.code;return {title:'ใบเสร็จรับเงิน (เช่าชุด)',no:r.no||r.id.toUpperCase(),date:dt(r.time),customer:r.customer,phone:r.phone,
-  lines:[{name:'ค่าเช่า '+(code?code+' ':'')+r.name,qty:r.qty,price:r.fee}],extra:[['มัดจำ (ได้คืนเมื่อคืนชุด)',r.deposit*r.qty]],total:(r.fee+r.deposit)*r.qty,method:methodName(r.method),received:null,note:`คืนชุดภายใน ${tm(dueOf(r))} น. กรุณาเก็บใบนี้ไว้แสดงตอนคืน`}}
 async function receiptImg(r){
   try{await Promise.all([document.fonts.load('400 26px Sarabun'),document.fonts.load('600 34px Sarabun'),document.fonts.load(`500 36px "${nameFont()}"`)])}catch(e){}
   let logo=null;if(S.logo){logo=await new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=S.logo})}
@@ -673,9 +572,9 @@ async function receiptImg(r){
     const dash=()=>{if(draw){x.strokeStyle='#9a9a9a';x.setLineDash([8,6]);x.lineWidth=2;x.beginPath();x.moveTo(P,y+12);x.lineTo(W-P,y+12);x.stroke();x.setLineDash([])}y+=28};
     const wm=!!(logo&&S.logoWide);
     if(logo){let lh=96,lw=logo.width*lh/logo.height;if(wm||lw>W-2*P){lw=W-2*P-(wm?20:0);lh=lw*logo.height/logo.width}if(draw)x.drawImage(logo,(W-lw)/2,y,lw,lh);y+=lh+14}
-    else{if(draw){x.fillStyle='#E8A0B4';for(let i=0;i<5;i++){const a=-Math.PI/2+i*2*Math.PI/5;x.beginPath();x.arc(W/2+Math.cos(a)*14,y+22+Math.sin(a)*14,11,0,7);x.fill()}x.fillStyle='#4F7A3A';x.beginPath();x.arc(W/2,y+22,6,0,7);x.fill()}
+    else{if(draw){x.fillStyle='#F29A2E';x.beginPath();x.arc(W/2,y+26,20,0,7);x.fill();x.fillStyle='#4F7A3A';x.beginPath();x.ellipse(W/2+10,y+6,11,5,-0.5,0,7);x.fill()}
     y+=56}
-    if(!wm){text('สวนบ๊วยคุณพ่ออุหลง',{size:36,w:500,fam:'d',align:'center',color:'#3B2F2A'});y+=54}
+    if(!wm){text('อากงผลไม้ตลาดไท',{size:36,w:500,fam:'d',align:'center',color:'#3B2F2A'});y+=54}
     text(r.title,{size:26,align:'center',color:'#555'});y+=46;
     row('เลขที่ '+r.no,r.date,{size:22,color:'#555'});
     if(r.customer||r.phone)row('ลูกค้า: '+(r.customer||'-'),r.phone||'',{size:22,color:'#555'});
@@ -688,7 +587,7 @@ async function receiptImg(r){
     if(r.received!=null){row('รับเงิน',fmt2(r.received),{size:24});row('เงินทอน',fmt2(r.change),{size:24})}
     dash();
     if(r.note){text(r.note,{size:22,align:'center',color:'#555'});y+=36}
-    text('ขอบคุณที่มาเที่ยวสวนบ๊วยค่ะ',{size:24,w:600,align:'center',color:'#4F7A3A'});y+=40+P;
+    text('ขอบคุณที่อุดหนุนอากงค่ะ',{size:24,w:600,align:'center',color:'#4F7A3A'});y+=40+P;
   }
   run(false);c.width=W;c.height=Math.ceil(y);x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,c.height);run(true);
   return c.toDataURL('image/png');
@@ -696,7 +595,7 @@ async function receiptImg(r){
 let lastRcpt=null, pendingImport=null;
 function needBackup(){
   if(S.backupRemind===false)return false;
-  if(!S.sales.length&&!S.rentals.length)return false;
+  if(!S.sales.length)return false;
   const now=new Date(),today=dayKey(now);
   if(S.backupSnooze===today)return false;
   const last=S.lastBackup?dayKey(new Date(S.lastBackup)):null;
@@ -711,19 +610,12 @@ function salesCsv(){
   const rows=[['วันที่','เวลา','เลขที่','ประเภท','รายการ','หมวด','จำนวน','ราคาต่อหน่วย','จำนวนเงิน','วิธีจ่าย','ลูกค้า','เบอร์']];
   const d=t=>new Date(t), ds=t=>dayKey(d(t)), ts=t=>tm(t);
   S.sales.slice().sort((a,b)=>a.time-b.time).forEach(s=>s.items.forEach(i=>rows.push([ds(s.time),ts(s.time),s.no||s.id,'ขาย',i.name,CATS[i.cat]?.name||i.cat,i.qty,i.price,i.price*i.qty,methodName(s.method),'',''])));
-  S.rentals.slice().sort((a,b)=>a.time-b.time).forEach(r=>{
-    rows.push([ds(r.time),ts(r.time),r.no||r.id,'ค่าเช่า',r.name,(CATS[prod(r.pid)?.cat]||CATS.rent)?.name||'เช่าชุด',r.qty,r.fee,r.fee*r.qty,methodName(r.method),r.customer,r.phone]);
-    rows.push([ds(r.time),ts(r.time),r.no||r.id,'รับมัดจำ',r.name,'มัดจำ',r.qty,r.deposit,r.deposit*r.qty,methodName(r.method),r.customer,r.phone]);
-    if(r.status==='returned'){const ref=r.deposit*r.qty-(r.deduct||0);
-      rows.push([ds(r.returnTime),ts(r.returnTime),r.no||r.id,'คืนมัดจำ',r.name,'มัดจำ',r.qty,'',-ref,methodName(r.refundMethod),r.customer,r.phone]);
-      if(r.deduct)rows.push([ds(r.returnTime),ts(r.returnTime),r.no||r.id,'หักค่าเสียหาย',r.name,(CATS[prod(r.pid)?.cat]||CATS.rent)?.name||'เช่าชุด',1,r.deduct,r.deduct,'',r.customer,r.phone])}
-  });
   return rows.map(r=>r.map(csvq).join(',')).join('\r\n');
 }
 function menuData(){
   // ข้อมูลสำหรับเมนูลูกค้า (menu/menu.json) ไม่มียอดขายหรือข้อมูลลูกค้า
-  const items=S.products.map(p=>({id:p.code||p.id,cat:p.cat,name:p.name,code:p.code||'',price:Number(p.price)||0,deposit:isRent(p.cat)?Number(p.deposit)||0:0,img:p.img||''}));
-  return {v:1,updated:dayKey(new Date()),shop:'สวนบ๊วยคุณพ่ออุหลง',cats:S.cats.map(c=>({id:c.id,name:c.name,rent:isRent(c.id)})),items};
+  const items=S.products.map(p=>({id:p.code||p.id,cat:p.cat,name:p.name,code:p.code||'',price:Number(p.price)||0,img:p.img||''}));
+  return {v:1,updated:dayKey(new Date()),shop:'อากงผลไม้ตลาดไท',cats:S.cats.map(c=>({id:c.id,name:c.name})),items};
 }
 async function shareOrDownload(file){
   try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return true}}catch(e){if(e&&e.name==='AbortError')return false}
@@ -746,17 +638,6 @@ function openReceipt(r,auto){
     <button class="btn ghost block" data-act="close">เสร็จ</button></div>`);
   receiptImg(r).then(u=>{const el=$('#rcpt');if(!el)return;el.innerHTML=`<img src="${u}" alt="ใบเสร็จเลขที่ ${esc(r.no)}">`;lastRcpt={file:dataUrlToFile(u,`ใบเสร็จ-${r.no}.png`)};const b=$('#savercbtn');if(b)b.disabled=false;if(auto&&S.autoSave!==false)shareReceipt(true)}).catch(()=>{const el=$('#rcpt');if(el)el.innerHTML='<div class="note">สร้างใบเสร็จไม่สำเร็จ</div>'});
 }
-let retForm={};
-function returnSheet(){
-  const r=S.rentals.find(x=>x.id===retForm.id); const dep=r.deposit*r.qty; const ded=Math.min(dep,Number(retForm.deduct)||0);
-  openSheet(head('คืนชุด',`${esc(r.customer||'ไม่ระบุชื่อ')} · ${esc(r.name)} × ${r.qty} · ออก ${tm(r.time)}`)+`<div class="stack">
-    <div class="kv"><span class="m">มัดจำที่รับไว้</span><span class="num">${baht(dep)} (${methodName(r.method)})</span></div>
-    <label class="f">หักค่าเสียหาย (ถ้ามี)<input id="rded" inputmode="decimal" value="${esc(retForm.deduct||'')}" placeholder="0"></label>
-    <div class="kv big"><span>คืนเงินลูกค้า</span><b class="num" id="refund">${baht(dep-ded)}</b></div>
-    <div class="seg"><button data-retm="cash" aria-pressed="${retForm.method==='cash'}">คืนเป็นเงินสด</button><button data-retm="pp" aria-pressed="${retForm.method==='pp'}">โอนคืน</button></div>
-    <button class="btn primary block" data-act="returned">ตรวจชุดแล้ว คืนมัดจำ</button>
-  </div>`);
-}
 
 /* ---------- Events ---------- */
 document.addEventListener('click',e=>{
@@ -767,7 +648,6 @@ document.addEventListener('click',e=>{
   if(Sync.click(d))return;
   if(d.filter){filter=d.filter;q='';render();return}
   if(d.prod){const p=prod(d.prod);
-    if(isRent(p.cat)){rentForm={pid:p.id,qty:1,method:'cash',hours:S.rentHours};rentSheet();return}
     const c=cart.find(x=>x.pid===p.id); if(c){if(c.qty<p.stock)c.qty++}else cart.push({pid:p.id,qty:1}); render();return}
   if(d.inc||d.dec){const id=d.inc||d.dec;const c=cart.find(x=>x.pid===id);const p=prod(id);
     if(d.inc&&c.qty<p.stock)c.qty++; if(d.dec)c.qty--; cart=cart.filter(x=>x.qty>0);
@@ -775,11 +655,7 @@ document.addEventListener('click',e=>{
   if(d.sinc||d.sdec){const p=prod(d.sinc||d.sdec);p.stock=Math.max(0,p.stock+(d.sinc?1:-1));save();Sync.goods(p);render();return}
   if(d.pay){pay.method=d.pay;checkoutSheet();return}
   if(d.recv){pay.received=String(d.recv);checkoutSheet();return}
-  if(d.rpay){keepRentInputs();rentForm.method=d.rpay;rentSheet();return}
-  if(d.rh){keepRentInputs();rentForm.hours=Number(d.rh);rentSheet();return}
-  if(d.rq){keepRentInputs();const p=prod(rentForm.pid);rentForm.qty=Math.min(p.stock,Math.max(1,rentForm.qty+Number(d.rq)));rentSheet();return}
-  if(d.retm){retForm.method=d.retm;retForm.deduct=$('#rded')?.value||'';returnSheet();return}
-  if(d.rcpt){const [k,id]=d.rcpt.split(':');if(k==='s')openReceipt(saleRcpt(S.sales.find(s=>s.id===id)));else openReceipt(rentRcpt(S.rentals.find(r=>r.id===id)));return}
+  if(d.rcpt){const [k,id]=d.rcpt.split(':');if(k==='s')openReceipt(saleRcpt(S.sales.find(s=>s.id===id)));;return}
   if(d.nfont){S.nameFont=d.nfont;save();render();toast('เปลี่ยนฟอนต์ชื่อร้านแล้ว');return}
   if(d.pin){
     if(d.pin==='⌫')pinBuf=pinBuf.slice(0,-1);else if(pinBuf.length<4)pinBuf+=d.pin;
@@ -791,11 +667,9 @@ document.addEventListener('click',e=>{
   if(d.delcat){keepCatNames();if(S.cats.length<=1){toast('ต้องมีอย่างน้อย 1 หมวด');return}
     if(!S.products.some(p=>p.cat===d.delcat)){dropCat(d.delcat);toast('ลบหมวดแล้ว');return}
     catDel={id:d.delcat,to:'',armed:false};delCatSheet();return}
-  if(d.catrent){keepCatNames();const c=S.cats.find(x=>x.id===d.catrent);if(c&&c.id!=='rent'){c.rent=!c.rent;save();syncCats();render();catSheet()}return}
   if(d.catmove){catDel.to=d.catmove;catDel.armed=false;delCatSheet();return}
   if(d.edit){edForm={...prod(d.edit)};delArmed=false;editSheet();return}
   if(d.ecat){keepEd();edForm.cat=d.ecat;editSheet();return}
-  if(d.return){const r=S.rentals.find(x=>x.id===d.return);retForm={id:r.id,deduct:'',method:r.method==='pp'?'pp':'cash'};returnSheet();return}
   switch(d.act){
     case 'opencart': openCart(); break;
     case 'newprod': edForm={cat:filter!=='all'?filter:S.cats[0].id,name:'',price:'',stock:'',deposit:'',code:'',img:''};delArmed=false;editSheet();break;
@@ -804,8 +678,7 @@ document.addEventListener('click',e=>{
       keepEd();const name=(edForm.name||'').trim(),price=Number(edForm.price),stock=Math.floor(Number(edForm.stock)||0);
       if(!name){toast('ใส่ชื่อสินค้าก่อนบันทึก');break}
       if(!(price>=0)||edForm.price===''){toast('ใส่ราคาเป็นตัวเลข');break}
-      const rent=isRent(edForm.cat);
-      const data={cat:edForm.cat,name,price,stock:Math.max(0,stock),deposit:rent?Number(edForm.deposit)||0:0,code:rent?(edForm.code||'').trim():'',img:edForm.img||''};
+      const data={cat:edForm.cat,name,price,stock:Math.max(0,stock),deposit:0,code:(edForm.code||'').trim(),img:edForm.img||''};
       if(edForm.id)Object.assign(prod(edForm.id),data);else S.products.push({id:uid(),...data});
       Sync.goods(edForm.id?prod(edForm.id):S.products[S.products.length-1]);
       const ok=save();closeSheet();render();toast(ok?`บันทึก ${name} แล้ว`:'พื้นที่เก็บในเครื่องเต็ม ลองลบรูปที่ไม่ใช้ออก');break}
@@ -819,10 +692,6 @@ document.addEventListener('click',e=>{
       const total=items.reduce((a,b)=>a+b.price*b.qty,0);
       const sale={id:uid(),no:nextNo(),time:Date.now(),items,total,method:pay.method,received:Number(pay.received)||total};
       S.sales.push(sale);cart=[];save();Sync.goods(items.map(i=>prod(i.pid)));closeSheet();render();openReceipt(saleRcpt(sale),true);break}
-    case 'rentpaid': {
-      keepRentInputs();const p=prod(rentForm.pid);p.stock-=rentForm.qty;
-      const rec={id:uid(),no:nextNo(),time:Date.now(),pid:p.id,name:(p.code?p.code+' ':'')+p.name,customer:rentForm.customer.trim(),phone:rentForm.phone.trim(),qty:rentForm.qty,fee:p.price,deposit:p.deposit,method:rentForm.method,status:'out',hours:rentForm.hours,due:Date.now()+rentForm.hours*3600e3};
-      S.rentals.push(rec);save();Sync.costume(p,rec.id);closeSheet();render();if(!Sync.nextRent())openReceipt(rentRcpt(rec),true);break}
     case 'close': closeSheet(); break;
     case 'print': window.print(); break;
     case 'saverc': shareReceipt(false); break;
@@ -831,15 +700,10 @@ document.addEventListener('click',e=>{
     case 'catmovedel': {const id=catDel.id,to=catDel.to;if(!to)break;const n=S.products.filter(p=>p.cat===id).length;
       S.products.forEach(p=>{if(p.cat===id)p.cat=to});dropCat(id);toast(`ย้ายสินค้า ${n} รายการ แล้วลบหมวด`);break}
     case 'catwipe': {const id=catDel.id;const ps=S.products.filter(p=>p.cat===id),ids=new Set(ps.map(p=>p.id));
-      if(S.rentals.some(r=>r.status==='out'&&ids.has(r.pid))){toast('มีชุดในหมวดนี้กำลังถูกเช่าอยู่ คืนชุดก่อน');break}
       if(!catDel.armed){catDel.armed=true;delCatSheet();break}
       S.products=S.products.filter(p=>!ids.has(p.id));cart=cart.filter(c=>!ids.has(c.pid));dropCat(id);toast(`ลบหมวดและสินค้า ${ps.length} รายการแล้ว`);break}
     case 'addcat': keepCatNames();{const id='c'+uid();S.cats.push({id,name:'หมวดใหม่',color:PALETTE[(S.cats.length-4+PALETTE.length*2)%PALETTE.length]});save();render();catSheet();setTimeout(()=>{const el=document.getElementById('cat-'+id);if(el){el.focus();el.select()}},0)} break;
-    case 'saverh': {const v=Number($('#rhours').value);if(!(v>0&&v<=24)){toast('ใส่ชั่วโมงระหว่าง 0.5 ถึง 24');break}S.rentHours=v;save();toast(`ตั้งเวลาเช่าเริ่มต้น ${v} ชม. แล้ว`);break}
-    case 'dismiss': dismissed=new Set(overdueIds());$('#alert')?.remove();break;
-    case 'gorent': dismissed=new Set(overdueIds());$('#alert')?.remove();view='rent';render();break;
-    case 'deflogo': S.logo=SHOP_LOGO;S.logoWide=true;save();render();toast('ใช้โลโก้สวนบ๊วยแล้ว');break;
-    case 'rmlogo': S.logo='';save();render();toast('กลับไปใช้ดอกบ๊วยแล้ว');break;
+    case 'rmlogo': S.logo='';save();render();toast('กลับไปใช้ชื่อตัวหนังสือแล้ว');break;
     case 'golive': if(!liveArmed){liveArmed=true;render();setTimeout(()=>{liveArmed=false;if(view==='set')render()},4000)}else{liveArmed=false;S.sales=[];S.rentals=[];S.live=true;cart=[];save();render();toast('พร้อมใช้งานจริงแล้ว')} break;
     case 'setpin': {const a=$('#pin1').value,b=$('#pin2').value;
       if(!/^\d{4}$/.test(a)){toast('PIN ต้องเป็นตัวเลข 4 หลัก');break}
@@ -851,17 +715,12 @@ document.addEventListener('click',e=>{
     case 'resetpin': {const v=$('#fpp').value.replace(/\D/g,'');if(v&&v===String(S.ppid).replace(/\D/g,'')){S.pinHash='';save();closeSheet();render();toast('ล้าง PIN แล้ว ตั้งใหม่ได้ในหน้าตั้งค่า')}else toast('เบอร์ไม่ตรงกับที่ตั้งไว้');break}
     case 'bksnooze': S.backupSnooze=dayKey(new Date());save();render();break;
     case 'dtoday': sumDay=null;render();break;
-    case 'exportjson': {const name=`สำรอง-POS-สวนบ๊วย-${dayKey(new Date())}.json`;
-      shareOrDownload(new File([JSON.stringify({app:'suanbuay-pos',v:1,exported:Date.now(),data:S})],name,{type:'application/json'})).then(ok=>{if(ok){S.lastBackup=Date.now();save();render()}});break}
+    case 'exportjson': {const name=`สำรอง-อากงผลไม้-${dayKey(new Date())}.json`;
+      shareOrDownload(new File([JSON.stringify({app:'agong-fruit',v:1,exported:Date.now(),data:S})],name,{type:'application/json'})).then(ok=>{if(ok){S.lastBackup=Date.now();save();render()}});break}
     case 'exportmenu': shareOrDownload(new File([JSON.stringify(menuData(),null,1)],'menu.json',{type:'application/json'}));break;
-    case 'exportcsv': shareOrDownload(new File(['\ufeff'+salesCsv()],`ยอดขาย-สวนบ๊วย-${dayKey(new Date())}.csv`,{type:'text/csv'}));break;
+    case 'exportcsv': shareOrDownload(new File(['\ufeff'+salesCsv()],`ยอดขาย-อากงผลไม้-${dayKey(new Date())}.csv`,{type:'text/csv'}));break;
     case 'doimport': if(pendingImport){S=pendingImport;pendingImport=null;cart=[];save();closeSheet();render();toast('นำข้อมูลกลับแล้ว')} break;
     case 'savecats': keepCatNames();save();closeSheet();render();toast('บันทึกหมวดแล้ว');break;
-    case 'returned': {
-      const r=S.rentals.find(x=>x.id===retForm.id);const dep=r.deposit*r.qty;
-      r.status='returned';r.returnTime=Date.now();r.deduct=Math.min(dep,Number($('#rded').value)||0);r.refundMethod=retForm.method;
-      const p=prod(r.pid);if(p)p.stock+=r.qty;
-      save();Sync.costume(p,r.id);closeSheet();render();toast(`คืนมัดจำ ${baht(dep-r.deduct)} แล้ว`);break}
     case 'saveppid': {const v=$('#ppid').value.replace(/\D/g,'');if(v.length<10){toast('ใส่เบอร์ 10 หลัก หรือเลขบัตร 13 หลัก');break}S.ppid=v;save();render();toast('บันทึกเบอร์พร้อมเพย์แล้ว');break}
     case 'reset': if(!resetArmed){resetArmed=true;render();setTimeout(()=>{resetArmed=false;if(view==='set')render()},4000)}else{resetArmed=false;S=sample();cart=[];save();render();toast('ใส่ข้อมูลตัวอย่างใหม่แล้ว')} break;
   }
@@ -870,49 +729,35 @@ document.addEventListener('input',e=>{
   if(e.target.id==='q'){q=e.target.value;applySearch();return}
   if(e.target.id==='recv'){pay.received=e.target.value;const t=cartTotal(),r=Number(pay.received)||0;$('#change').textContent=r>=t?baht(r-t):'–';
     const btn=document.querySelector('[data-act="paid"]');if(btn)btn.disabled=!!(r&&r<t)}
-  if(e.target.id==='rded'){const r=S.rentals.find(x=>x.id===retForm.id);const dep=r.deposit*r.qty;$('#refund').textContent=baht(dep-Math.min(dep,Number(e.target.value)||0))}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.pinHash){unlockedUntil=0;pinBuf='';if(LOCKED_VIEWS.includes(view)){closeSheet();render()}}});
-function keepRentInputs(){const n=$('#rname'),p=$('#rphone');if(n)rentForm.customer=n.value;if(p)rentForm.phone=p.value;rentForm.customer??='';rentForm.phone??=''}
 function openCart(){openSheet(head('ตะกร้า')+`<div class="cart">${cartHTML()}</div>`)}
 let toastT;function toast(m){clearTimeout(toastT);let el=$('.toast');if(!el){el=document.createElement('div');el.className='toast';el.setAttribute('role','status');document.body.appendChild(el)}el.textContent=m;toastT=setTimeout(()=>el.remove(),2200)}
 
 const NAME_FONTS=[['Prompt','แบบเดิม อ่านง่าย'],['Charm','ลายมือพู่กัน'],['Charmonman','ลายมือหวาน'],['Srisakdi','ไทยโบราณ'],['Chonburi','หัวโค้ง ดูคลาสสิก'],['Sriracha','ลายมือสบายๆ'],['Itim','น่ารัก กลมมน'],['Pattaya','ตัวหนา สนุก']];
 const nameFont=()=>S.nameFont||'Prompt';
-const SHOP_LOGO='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAr4AAAC0CAMAAABFXd8IAAABIFBMVEWlm13Zoh+fnySUaR3QuJjZz6RkTi7Vp0xvY03ey1+ypp53iSyPblDEei0fJgBXOib58dzbyCaCPQS6w5E/UCK6yG7///85RgMuOgH8+fRFUwzx5tXW18xCTQptdkxQWSjs6uPIyLanqZFZYzGQlnXv17K2uaeGimluhwZQJwOuspnpx5GOpg5wNwWco4djaznt3MV6glmHmgpneQdna0V5lAVSaAVbdASYnIO9wa/e4NbMzMJHGwCJSA2VVhN9hGJxZwXRuIzoumvvxHNQNgqThweuaiSKeQc4FgArKgHLqXJkLAJwRQvrt1DozabVtXWsZRpqdDdrVwWkWhOMeGm5cyyjtzA+UgKolwivmG+zpAnz0paPd02LhlOpmIuVqShl9bNVAAAAYHRSTlP/////////////////////////////AP////////////////////////////////////////////////////////////////////////////////////////////////9R7mD9AAA8YklEQVR42u2dB0PbStawZZuWfu/u+6GxerMEdnDBBoxNLyEQSkjIkgRI/v+/+ObMqMzIkhuEFs3uTUKx6jNnTh9hNhvZeLJDyB7BoxuGa1nmbEfOnkSG75MbHU8X8dBV1cseRobvExuuJIqqLokID7ubPY8M3ydFLxa8nmLIVq2h4X9a2RPJ8H06QxHRlFn0BwhiN3smGb5PZjSQqBTDoahIz55Jhu+TEb6SaBWZYSGUid8M38c9ZKtxfq55rjFrIbvIDR1l7ocM3z8nLt2q19A0zTbHP0ZbEunQrQaq8vhuvm1lDznD908Mw93UKXcI1ZSxJ4COENI9x2upSJTELo9v+62dPegM37sfpichROCVxFvIXkNHou1SQ82RREnm8XUOM3wfJ76ysuqWrWq1aq0qxlN7bKuaKKqSSmWvdosDeUjcjDwNuhrDt3Grg2f4/pFV17Q2a7ok0XUXD1G3n5SFYgK8qq+x3sq4MlTOWFN0pShjgnd35MB0a5irXSPj9LHgq1iaLpJlVw3FF1b+2k/omTkiEqNxK/GoiMhhpa2pFHdyspzLlYpFQy66ZHKLkuZmpD4CfI2yporxgXRHeUJPTKmx8Iq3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';
 let DEFAULT_MARK=null;
 function render(){
   syncCats();
   const mk=$('#mark'); if(DEFAULT_MARK===null)DEFAULT_MARK=mk.innerHTML;
   $('#shopname').style.fontFamily=`"${nameFont()}", var(--f-disp)`;
   const wide=!!(S.logo&&S.logoWide);
-  mk.innerHTML=S.logo?`<img src="${S.logo}" alt="สวนบ๊วยคุณพ่ออุหลง" ${wide?'class="wordmark"':''}>`:DEFAULT_MARK;
+  mk.innerHTML=S.logo?`<img src="${S.logo}" alt="อากงผลไม้ตลาดไท" ${wide?'class="wordmark"':''}>`:DEFAULT_MARK;
   $('#nametext').hidden=wide;
   $('#samplepill').hidden=!!S.live;
   $('#today').textContent=new Date().toLocaleDateString('th-TH',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
   if(view==='orders'&&!Sync.showTab())view='sell';
-  const v=(LOCKED_VIEWS.includes(view)&&isLocked())?renderLock():{sell:renderSell,orders:Sync.renderOrders,rent:renderRent,stock:renderStock,sum:renderSum,set:renderSet}[view]();
+  const v=(LOCKED_VIEWS.includes(view)&&isLocked())?renderLock():{sell:renderSell,orders:Sync.renderOrders,stock:renderStock,sum:renderSum,set:renderSet}[view]();
   $('#main').innerHTML=`<div class="view">${needBackup()?backupStrip():''}${v}</div>`;renderTabs();applySearch();
 }
 /* ---------- Countdown & alerts ---------- */
 let actx=null, dismissed=new Set(), beeped=new Set();
 document.addEventListener('pointerdown',()=>{if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}},{once:true});
 function beep(){try{if(!actx)return;[0,0.35,0.7].forEach(t=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;o.connect(g);g.connect(actx.destination);const s0=actx.currentTime+t;g.gain.setValueAtTime(0.0001,s0);g.gain.exponentialRampToValueAtTime(0.3,s0+0.02);g.gain.exponentialRampToValueAtTime(0.0001,s0+0.25);o.start(s0);o.stop(s0+0.3)})}catch(e){}}
-const overdue=()=>S.rentals.filter(r=>r.status==='out'&&Date.now()>dueOf(r));
-const overdueIds=()=>overdue().map(r=>r.id);
 function dur(ms){const t=Math.floor(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s).padStart(2,'0')}
 function tick(){
   if(S.pinHash&&unlockedUntil&&Date.now()>unlockedUntil&&LOCKED_VIEWS.includes(view)&&!$('#layer').innerHTML){unlockedUntil=0;render()}
-  document.querySelectorAll('[data-due]').forEach(el=>{const left=Number(el.dataset.due)-Date.now();el.classList.toggle('over',left<=0);el.textContent=left>0?'เหลือ '+dur(left):'เกิน '+dur(-left)});
-  const od=overdue(), fresh=od.filter(r=>!dismissed.has(r.id));
-  if(fresh.some(r=>!beeped.has(r.id))){fresh.forEach(r=>beeped.add(r.id));beep();if(view==='rent'&&!$('#layer').innerHTML)render();else renderTabs()}
-  let el=$('#alert');
-  if(!fresh.length){el?.remove();return}
-  const names=fresh.map(r=>`${esc(r.customer||'ไม่ระบุชื่อ')} (${esc((prod(r.pid)?.code?prod(r.pid).code+' ':'')+r.name)})`).join(', ');
-  const html=`<div class="msg"><b>ครบเวลาเช่าชุด ${fresh.length} รายการ</b>${names}</div><button data-act="gorent">ดูรายการ</button><button data-act="dismiss">รับทราบ</button>`;
-  if(!el){el=document.createElement('div');el.id='alert';el.className='alert';el.setAttribute('role','alert');document.body.appendChild(el)}
-  if(el.dataset.k!==names){el.innerHTML=html;el.dataset.k=names}
 }
 setInterval(tick,1000);
 render();tick();Sync.init();
