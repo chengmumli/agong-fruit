@@ -27,7 +27,7 @@
    "name": "มะม่วงน้ำดอกไม้ (กก.)",
    "code": "",
    "price": 120,
-   "img": ""
+   "img": "img/fruit/mango.svg"
   },
   {
    "id": "p1",
@@ -35,7 +35,7 @@
    "name": "ทุเรียนหมอนทอง (กก.)",
    "code": "",
    "price": 180,
-   "img": ""
+   "img": "img/fruit/durian.svg"
   },
   {
    "id": "p2",
@@ -43,7 +43,7 @@
    "name": "มังคุด (กก.)",
    "code": "",
    "price": 80,
-   "img": ""
+   "img": "img/fruit/mangosteen.svg"
   },
   {
    "id": "p3",
@@ -51,7 +51,7 @@
    "name": "ส้มโอขาวน้ำผึ้ง (ลูก)",
    "code": "",
    "price": 90,
-   "img": ""
+   "img": "img/fruit/pomelo.svg"
   },
   {
    "id": "p4",
@@ -59,7 +59,7 @@
    "name": "องุ่นไชน์มัสแคท (แพ็ค)",
    "code": "",
    "price": 290,
-   "img": ""
+   "img": "img/fruit/grapes.svg"
   },
   {
    "id": "p5",
@@ -67,7 +67,7 @@
    "name": "แอปเปิลฟูจิ (ลูก)",
    "code": "",
    "price": 25,
-   "img": ""
+   "img": "img/fruit/apple.svg"
   },
   {
    "id": "p6",
@@ -75,7 +75,7 @@
    "name": "ส้มแมนดาริน (กก.)",
    "code": "",
    "price": 110,
-   "img": ""
+   "img": "img/fruit/mandarin.svg"
   },
   {
    "id": "p7",
@@ -83,7 +83,7 @@
    "name": "แตงโมตัด (ถ้วย)",
    "code": "",
    "price": 30,
-   "img": ""
+   "img": "img/fruit/watermelon.svg"
   },
   {
    "id": "p8",
@@ -91,7 +91,7 @@
    "name": "สับปะรดตัด (ถ้วย)",
    "code": "",
    "price": 30,
-   "img": ""
+   "img": "img/fruit/pineapple.svg"
   },
   {
    "id": "p9",
@@ -99,7 +99,7 @@
    "name": "ผลไม้รวม (กล่อง)",
    "code": "",
    "price": 59,
-   "img": ""
+   "img": "img/fruit/mixed.svg"
   },
   {
    "id": "p10",
@@ -107,7 +107,7 @@
    "name": "กระเช้าผลไม้ เล็ก",
    "code": "",
    "price": 590,
-   "img": ""
+   "img": "img/fruit/basket-s.svg"
   },
   {
    "id": "p11",
@@ -115,7 +115,7 @@
    "name": "กระเช้าผลไม้ ใหญ่",
    "code": "",
    "price": 990,
-   "img": ""
+   "img": "img/fruit/basket-l.svg"
   }
  ]
 }

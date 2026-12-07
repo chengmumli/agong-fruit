@@ -1,8 +1,10 @@
 // แคชไฟล์แอปไว้ในเครื่อง ให้เปิดได้แม้ไม่มีเน็ต
 // เปลี่ยนเลขเวอร์ชันทุกครั้งที่อัปเดตไฟล์
-const CACHE = 'agong-fruit-v1';
+const CACHE = 'agong-fruit-v2';
 const ASSETS = ['./', 'index.html', 'qrcode.js', 'sync.js', 'sync-config.js', 'manifest.webmanifest',
-  'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
+  'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
+  // รูปผลไม้ตัวอย่าง
+  ...['mango', 'durian', 'mangosteen', 'pomelo', 'grapes', 'apple', 'mandarin', 'watermelon', 'pineapple', 'mixed', 'basket-s', 'basket-l'].map(f => 'img/fruit/' + f + '.svg')];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));

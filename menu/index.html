@@ -11,10 +11,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600&family=Prompt:wght@400;500&display=swap">
 <style>
-/* เมนูลูกค้า: สแกน QR แล้วดูรูป ราคา และเลือกรายการเพื่อโชว์พนักงาน */
+/* เมนูลูกค้า: สแกน QR แล้วดูรูป ราคา และเลือกรายการ (สไตล์แผงผลไม้ตลาดสดใส) */
 :root{
-  --bg:#FAF6EE; --surface:#FFFDF8; --sunk:#F1EADF; --ink:#3B2F2A; --muted:#7A6A60; --line:#E6DDCF;
-  --green:#4F7A3A; --green-soft:#E8F0E0; --pink:#F29A2E; --pink-soft:#FDEFD9; --pink-ink:#9A560C;
+  --bg:#FFF8EC; --surface:#FFFFFF; --sunk:#FCEFD9; --ink:#2B2118; --muted:#7A6656; --line:#F0E2CB;
+  --green:#2E9E48; --green-soft:#E3F5E6; --pink:#FF8A1F; --pink-soft:#FFEBD2; --pink-ink:#C2500A;
+  --accent:#E8650A; --sun:#FFD23F;
   --f-body:"Sarabun",system-ui,-apple-system,sans-serif; --f-head:"Prompt","Sarabun",system-ui,sans-serif;
   color-scheme:light;
 }
@@ -25,43 +26,46 @@ img{display:block;max-width:100%}
 [hidden]{display:none!important}
 
 .appback{position:absolute;left:10px;top:calc(env(safe-area-inset-top) + 10px);padding:6px 12px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font:500 14px var(--f-head);color:var(--green)}
-header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(env(safe-area-inset-top) + 10px) 0 0;border-bottom:1px solid var(--line)}
+header{position:sticky;top:0;z-index:5;background:var(--surface);padding:calc(env(safe-area-inset-top) + 22px) 0 0;box-shadow:0 4px 14px rgba(43,33,24,.08)}
+header::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 14px);background:repeating-linear-gradient(90deg,var(--pink) 0 26px,#fff 26px 52px);-webkit-mask:radial-gradient(13px 8px at 13px 100%,transparent 98%,#000) 0 0/26px 100%;mask:radial-gradient(13px 8px at 13px 100%,transparent 98%,#000) 0 0/26px 100%}
 .brand{display:flex;flex-direction:column;align-items:center;gap:2px;padding:0 16px 8px}
-.brand img{height:52px;width:auto}
+.brand img{height:56px;width:auto}
+.today{font:600 13px var(--f-head);background:var(--sun);color:#5A3B00;padding:3px 12px;border-radius:99px;margin-top:4px;transform:rotate(-2deg)}
 .brand .sub{font:500 13px var(--f-head);color:var(--muted);letter-spacing:.02em}
 .brand .table{font:500 12px var(--f-head);background:var(--green-soft);color:var(--green);padding:2px 10px;border-radius:99px;margin-top:2px}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:4px 12px 10px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;padding:7px 14px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font:500 14px var(--f-head);white-space:nowrap}
-.chip.on{background:var(--green);border-color:var(--green);color:#fff}
+.chip.on{background:var(--green);border-color:var(--green);color:#fff;font-weight:600}
 
 main{padding:4px 12px calc(110px + env(safe-area-inset-bottom))}
-section h2{font:500 18px var(--f-head);margin:18px 4px 10px;display:flex;align-items:baseline;gap:8px}
+section h2{font:600 19px var(--f-head);margin:20px 4px 10px;padding-left:10px;border-left:5px solid var(--pink);display:flex;align-items:baseline;gap:8px}
 section h2 small{font:400 13px var(--f-body);color:var(--muted)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:0 3px 0 var(--line);overflow:hidden;display:flex;flex-direction:column;position:relative}
 .card.sel{border-color:var(--green);box-shadow:0 0 0 2px var(--green) inset}
-.ph{aspect-ratio:3/4;background:var(--sunk);position:relative}
+.ph{aspect-ratio:1/1;background:var(--sunk);position:relative}
 .ph img{width:100%;height:100%;object-fit:cover}
 .ph.goods{aspect-ratio:1/1;display:grid;place-items:center;font-size:44px}
 .code{position:absolute;left:8px;top:8px;background:rgba(59,47,42,.82);color:#fff;font:500 13px var(--f-head);padding:2px 8px;border-radius:8px}
 .out .ph::after{content:attr(data-out);position:absolute;inset:0;display:grid;place-items:center;background:rgba(250,246,238,.72);font:500 16px var(--f-head);color:var(--muted)}
 .body{padding:8px 10px 10px;display:flex;flex-direction:column;gap:2px;flex:1}
 .name{font-weight:600;line-height:1.3}
-.price{font:500 16px var(--f-head);color:var(--green)}
+.price{font:700 24px var(--f-head);color:var(--pink-ink);line-height:1.2}
+.price small{font:500 12px var(--f-body);color:var(--muted)}
 .price.ask{font:400 13px var(--f-body);color:var(--muted)}
 .dep{font-size:12.5px;color:var(--muted)}
 .act{margin-top:auto;padding-top:8px}
-.add{width:100%;padding:8px;border-radius:10px;background:var(--green-soft);color:var(--green);font:500 15px var(--f-head)}
+.add{width:100%;padding:10px 8px;border-radius:12px;background:var(--accent);color:#fff;font:600 15px var(--f-head)}
 .out .add{opacity:.4;pointer-events:none}
-.step{display:flex;align-items:center;justify-content:space-between;background:var(--green);color:#fff;border-radius:10px}
+.step{display:flex;align-items:center;justify-content:space-between;background:var(--green);border-radius:12px!important;color:#fff;border-radius:10px}
 .step button{width:40px;height:38px;font-size:22px;color:#fff}
 .step b{font:500 16px var(--f-head)}
 .empty{text-align:center;color:var(--muted);padding:40px 10px}
 
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}
-.bar button{width:100%;max-width:520px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-radius:16px;background:var(--green);color:#fff;font:500 16px var(--f-head);box-shadow:0 6px 18px rgba(59,47,42,.18)}
-.bar .n{background:#fff;color:var(--green);border-radius:99px;min-width:26px;height:26px;display:inline-grid;place-items:center;font-size:14px;margin-right:8px}
+.bar button{width:100%;max-width:520px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-radius:16px;background:var(--accent);color:#fff;font:600 16px var(--f-head);box-shadow:0 6px 18px rgba(59,47,42,.18)}
+.bar .n{background:#fff;color:var(--accent);border-radius:99px;min-width:26px;height:26px;display:inline-grid;place-items:center;font-size:14px;margin-right:8px}
 
 .overlay{position:fixed;inset:0;z-index:10;background:rgba(59,47,42,.45);display:flex;align-items:flex-end;justify-content:center}
 .sheet{background:var(--surface);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
@@ -69,7 +73,7 @@ section h2 small{font:400 13px var(--f-body);color:var(--muted)}
 .sheet .hint{text-align:center;color:var(--muted);font-size:13.5px;margin:0 0 12px}
 .list{border-top:1px dashed var(--line)}
 .row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line)}
-.row img,.row .noimg{width:44px;height:58px;object-fit:cover;border-radius:8px;background:var(--sunk);flex:none}
+.row img,.row .noimg{width:52px;height:52px;object-fit:cover;border-radius:8px;background:var(--sunk);flex:none}
 .row .noimg{height:44px;display:grid;place-items:center}
 .row .t{flex:1;min-width:0}
 .row .t b{font:500 20px var(--f-head);display:block}
@@ -102,6 +106,7 @@ section h2 small{font:400 13px var(--f-body);color:var(--muted)}
   <button class="appback" id="appback" hidden onclick="history.length>1?history.back():location.href='../'">‹ กลับไปแอป</button>
   <div class="brand">
     <img src="logo.png" alt="อากงผลไม้ตลาดไท">
+    <div class="today" id="today"></div>
     <div class="sub" id="sub">เมนู · แตะเลือกแล้วโชว์ให้พนักงาน</div>
     <div class="table" id="table" hidden></div>
   </div>
@@ -164,6 +169,7 @@ function useData(d) {
   M.items = (M.items || []).filter(i => !i.hide);
   M.cats = (M.cats || []).filter(c => M.items.some(i => i.cat === c.id));
   M.items.forEach(i => i.out0 = !!i.out);
+  $('#today').textContent = '🍉 ราคาวันนี้ ' + new Date().toLocaleDateString('th-TH', {day: 'numeric', month: 'short'});
   if (TABLE) { $('#table').hidden = false; $('#table').textContent = 'โต๊ะ ' + TABLE }
   if (filter !== 'all' && !M.cats.some(c => c.id === filter)) filter = 'all';
   applyLive();
@@ -286,7 +292,7 @@ function card(it) {
     : `<div class="price ask">สอบถามราคาที่พนักงาน</div>`;
   const act = q
     ? `<div class="step"><button data-dec="${esc(it.id)}" aria-label="ลด">−</button><b>${q}</b><button data-inc="${esc(it.id)}" aria-label="เพิ่ม">+</button></div>`
-    : `<button class="add" data-inc="${esc(it.id)}" ${it.out ? 'disabled' : ''}>${it.out ? 'สินค้าหมด' : 'เลือก'}</button>`;
+    : `<button class="add" data-inc="${esc(it.id)}" ${it.out ? 'disabled' : ''}>${it.out ? 'สินค้าหมด' : '+ ใส่ตะกร้า'}</button>`;
   return `<div class="card${q ? ' sel' : ''}${it.out ? ' out' : ''}">${ph}<div class="body"><div class="name">${esc(it.name)}</div>${price}<div class="act">${act}</div></div></div>`;
 }
 
