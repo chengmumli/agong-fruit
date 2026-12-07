@@ -1,4 +1,4 @@
--- ตั้งค่าฐานข้อมูล Supabase สำหรับ POS สวนบ๊วยคุณพ่ออุหลง (ขั้นที่ 1: ออเดอร์จากเมนู + สถานะชุด)
+-- ตั้งค่าฐานข้อมูล Supabase สำหรับอากงผลไม้ตลาดไท (ไฟล์เดียวจบ: ออเดอร์จากเมนู + สินค้าหมด + เมนูสดจาก POS)
 -- วิธีใช้: Supabase → SQL Editor → New query → วางทั้งไฟล์นี้ → Run (รันซ้ำได้ ไม่เสียข้อมูล)
 
 -- 1) สถานะร้าน: เปิด/ปิดรับออเดอร์จากเมนู (มีแถวเดียว)
@@ -24,15 +24,6 @@ create table if not exists public.orders (
 create index if not exists orders_status_idx on public.orders (status, created_at);
 create index if not exists orders_device_idx on public.orders (device, created_at);
 
--- 3) สถานะชุดเช่า (ตามรหัสชุด เช่น H01)
-create table if not exists public.costume_status (
-  code text primary key check (char_length(code) <= 20),
-  is_out boolean not null default false,
-  rental_id text not null default '',
-  updated_at timestamptz not null default now()
-);
-create index if not exists costume_status_updated_idx on public.costume_status (updated_at);
-
 -- กันสแปม: เครื่องเดียวส่งได้ไม่เกิน 3 ออเดอร์ใน 5 นาที, ทั้งร้านไม่เกิน 40 ออเดอร์ที่ยังไม่รับใน 30 นาที
 create or replace function public.orders_guard() returns trigger
 language plpgsql security definer set search_path = public as $$
@@ -57,8 +48,6 @@ create trigger orders_guard before insert on public.orders for each row execute 
 -- updated_at อัตโนมัติ
 create or replace function public.touch_updated_at() returns trigger language plpgsql as $$
 begin new.updated_at := now(); return new; end $$;
-drop trigger if exists costume_touch on public.costume_status;
-create trigger costume_touch before insert or update on public.costume_status for each row execute function public.touch_updated_at();
 drop trigger if exists shop_touch on public.shop_state;
 create trigger shop_touch before update on public.shop_state for each row execute function public.touch_updated_at();
 
@@ -68,24 +57,9 @@ language sql stable security definer set search_path = public as $$
   select status from orders where id = order_id;
 $$;
 
--- POS ตั้งสถานะชุด: ถ้าชุดถูกเช่าอยู่แล้วจากรายการอื่น จะตอบกลับว่า 'conflict'
-create or replace function public.set_costume(p_code text, p_out boolean, p_rental text) returns text
-language plpgsql security invoker set search_path = public as $$
-declare cur costume_status;
-begin
-  select * into cur from costume_status where code = p_code for update;
-  insert into costume_status (code, is_out, rental_id) values (p_code, p_out, coalesce(p_rental, ''))
-    on conflict (code) do update set is_out = excluded.is_out, rental_id = excluded.rental_id;
-  if p_out and cur.is_out and cur.rental_id <> coalesce(p_rental, '') then
-    return 'conflict';
-  end if;
-  return 'ok';
-end $$;
-
 -- ===== สิทธิ์ (RLS) =====
 alter table public.shop_state enable row level security;
 alter table public.orders enable row level security;
-alter table public.costume_status enable row level security;
 
 drop policy if exists "anyone reads shop state" on public.shop_state;
 create policy "anyone reads shop state" on public.shop_state for select to anon, authenticated using (true);
@@ -99,20 +73,47 @@ create policy "shop reads orders" on public.orders for select to authenticated u
 drop policy if exists "shop updates orders" on public.orders;
 create policy "shop updates orders" on public.orders for update to authenticated using (true) with check (true);
 
-drop policy if exists "anyone reads costume status" on public.costume_status;
-create policy "anyone reads costume status" on public.costume_status for select to anon, authenticated using (true);
-drop policy if exists "shop writes costume status" on public.costume_status;
-create policy "shop writes costume status" on public.costume_status for all to authenticated using (true) with check (true);
-
 grant select on public.shop_state to anon, authenticated;
 grant update on public.shop_state to authenticated;
 grant insert on public.orders to anon, authenticated;
 grant select, update on public.orders to authenticated;
-grant select on public.costume_status to anon, authenticated;
-grant insert, update, delete on public.costume_status to authenticated;
-revoke all on function public.set_costume(text, boolean, text) from public, anon;
-grant execute on function public.set_costume(text, boolean, text) to authenticated;
 grant execute on function public.order_status(uuid) to anon, authenticated;
+
+-- 3) สถานะสินค้าหมด/มีของ ให้หน้าเมนูโชว์ "สินค้าหมด"
+create table if not exists public.item_status (
+  key text primary key check (char_length(key) <= 120),
+  is_out boolean not null default false,
+  updated_at timestamptz not null default now()
+);
+drop trigger if exists item_touch on public.item_status;
+create trigger item_touch before insert or update on public.item_status for each row execute function public.touch_updated_at();
+
+alter table public.item_status enable row level security;
+drop policy if exists "anyone reads item status" on public.item_status;
+create policy "anyone reads item status" on public.item_status for select to anon, authenticated using (true);
+drop policy if exists "shop writes item status" on public.item_status;
+create policy "shop writes item status" on public.item_status for all to authenticated using (true) with check (true);
+
+grant select on public.item_status to anon, authenticated;
+grant insert, update, delete on public.item_status to authenticated;
+
+-- 4) รายการสินค้าและหมวดของเมนูลูกค้า อัปเดตสดจากแอป POS
+create table if not exists public.menu_catalog (
+  id int primary key default 1 check (id = 1),
+  data jsonb not null,
+  updated_at timestamptz not null default now()
+);
+drop trigger if exists menu_touch on public.menu_catalog;
+create trigger menu_touch before insert or update on public.menu_catalog for each row execute function public.touch_updated_at();
+
+alter table public.menu_catalog enable row level security;
+drop policy if exists "anyone reads menu" on public.menu_catalog;
+create policy "anyone reads menu" on public.menu_catalog for select to anon, authenticated using (true);
+drop policy if exists "shop writes menu" on public.menu_catalog;
+create policy "shop writes menu" on public.menu_catalog for all to authenticated using (true) with check (true);
+
+grant select on public.menu_catalog to anon, authenticated;
+grant insert, update on public.menu_catalog to authenticated;
 
 -- ลบออเดอร์เก่าเกิน 30 วัน (รันเองได้ถ้าอยากเคลียร์)
 -- delete from public.orders where created_at < now() - interval '30 days';

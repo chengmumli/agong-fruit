@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>QR เมนู · สวนบ๊วยคุณพ่ออุหลง</title>
+<title>QR เมนู · อากงผลไม้ตลาดไท</title>
 <link rel="icon" href="../icons/icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600&family=Prompt:wght@400;500&display=swap">
 <style>
-/* ป้าย QR ติดโต๊ะ: A4 แบ่ง 4 ใบ (ขนาด A6) ตัดแล้วใส่ขาตั้งป้าย */
-:root{--green:#4F7A3A;--ink:#3B2F2A;--muted:#7A6A60;--cream:#FAF6EE;--pink:#E8A0B4}
+/* ป้าย QR ติดร้าน: A4 แบ่ง 4 ใบ (ขนาด A6) ตัดแล้วใส่ขาตั้งป้าย */
+:root{--green:#4F7A3A;--ink:#3B2F2A;--muted:#7A6A60;--cream:#FAF6EE;--pink:#F29A2E}
 *{box-sizing:border-box}
 body{margin:0;background:#eee;color:var(--ink);font:15px/1.4 "Sarabun",system-ui,sans-serif}
 .tools{position:sticky;top:0;z-index:5;background:#eee;max-width:820px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -20,7 +20,7 @@ body{margin:0;background:#eee;color:var(--ink);font:15px/1.4 "Sarabun",system-ui
 .tools .note{color:var(--muted);font-size:13px;width:100%}
 .page{width:210mm;height:297mm;margin:0 auto 16px;background:#fff;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;page-break-after:always}
 .card{border:1px dashed #ccc;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3mm;padding:8mm;background:var(--cream);position:relative;overflow:hidden}
-.card::before,.card::after{content:"✿";position:absolute;color:var(--pink);opacity:.55;font-size:22mm}
+.card::before,.card::after{content:"●";position:absolute;color:var(--pink);opacity:.55;font-size:22mm}
 .card::before{top:-6mm;right:-3mm}.card::after{bottom:-7mm;left:-3mm}
 .card img.logo{width:62mm}
 .card h1{margin:0;font:500 9mm/1.1 "Prompt",sans-serif;color:var(--green)}
@@ -45,15 +45,17 @@ body{margin:0;background:#eee;color:var(--ink);font:15px/1.4 "Sarabun",system-ui
 <div id="pages"></div>
 <script src="../qrcode.js"></script>
 <script>
-// ลิงก์ที่ลูกค้าสแกน: ใช้เว็บของร้าน (ไม่โชว์ชื่อบัญชี GitHub) หน้านี้ดึงเมนูจากแอป POS เดียวกัน
-const BASE = 'https://suanbuay-ulong.pages.dev/menu/';
+// ลิงก์ที่ลูกค้าสแกน: ถ้ามีเว็บของร้านแล้ว (เช่น https://agong-fruit.pages.dev/menu/) ใส่ใน SHOP_MENU_URL
+// เว้นว่าง = ใช้ที่อยู่ของหน้านี้เอง (โฟลเดอร์ menu/ เดียวกัน)
+const SHOP_MENU_URL = '';
+const BASE = SHOP_MENU_URL || new URL('./', location.href).href;
 function qrSvg(text){const q=qrcode(0,'M');q.addData(text);q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true})}
 function cardHtml(t){
   const url = BASE + (t ? '?t=' + t : '');
-  return `<div class="card"><img class="logo" src="logo.png" alt="สวนบ๊วยคุณพ่ออุหลง">
+  return `<div class="card"><img class="logo" src="logo.png" alt="อากงผลไม้ตลาดไท">
     <h1>สแกนดูเมนู</h1><div class="qr">${qrSvg(url)}</div>
     ${t ? `<div class="tbl">โต๊ะ ${t}</div>` : ''}
-    <p>ดูรูปชุด ราคา แล้วกดเลือก<br>โชว์หน้าจอให้พนักงานได้เลย</p>
+    <p>ดูผลไม้และราคาวันนี้<br>แตะเลือก แล้วสั่งได้เลย</p>
     <div class="url">${BASE.replace(/^https?:\/\//,'')}</div></div>`;
 }
 function build(){
@@ -72,7 +74,7 @@ document.getElementById('back').onclick = () => {
 // แอปบนหน้าจอโฮมของ iPhone/iPad สั่งพิมพ์จากหน้าเว็บตรงๆ ไม่ได้
 // จึงวาดป้ายเป็นไฟล์ PDF แล้วเปิดหน้าแชร์ ให้แตะ "พิมพ์" หรือ "บันทึกไปยังแอปไฟล์"
 const DPI = 150, MM = DPI / 25.4, PW = Math.round(210 * MM), PH = Math.round(297 * MM);
-const C = {green:'#4F7A3A', muted:'#7A6A60', cream:'#FAF6EE', pink:'#E8A0B4'};
+const C = {green:'#4F7A3A', muted:'#7A6A60', cream:'#FAF6EE', pink:'#F29A2E'};
 let logoImg = null, pdfFile = null, pdfJob = null, lastCount = '';
 
 function loadLogo(){
@@ -93,10 +95,10 @@ function drawCard(ctx, x, y, w, h, t){
   ctx.save();
   ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
   ctx.fillStyle = C.cream; ctx.fillRect(x, y, w, h);
-  // ดอกไม้มุมการ์ด
+  // วงกลมส้มมุมการ์ด
   ctx.globalAlpha = .55; ctx.fillStyle = C.pink; ctx.font = `${22 * MM}px sans-serif`;
-  ctx.textBaseline = 'top'; ctx.textAlign = 'right'; ctx.fillText('✿', x + w + 3 * MM, y - 6 * MM);
-  ctx.textBaseline = 'bottom'; ctx.textAlign = 'left'; ctx.fillText('✿', x - 3 * MM, y + h + 7 * MM);
+  ctx.textBaseline = 'top'; ctx.textAlign = 'right'; ctx.fillText('●', x + w + 3 * MM, y - 6 * MM);
+  ctx.textBaseline = 'bottom'; ctx.textAlign = 'left'; ctx.fillText('●', x - 3 * MM, y + h + 7 * MM);
   ctx.globalAlpha = 1;
   // เส้นประสำหรับตัด
   ctx.setLineDash([3 * MM, 2 * MM]); ctx.strokeStyle = '#bbb'; ctx.lineWidth = 1; ctx.strokeRect(x + .5, y + .5, w - 1, h - 1); ctx.setLineDash([]);
@@ -124,8 +126,8 @@ function drawCard(ctx, x, y, w, h, t){
     ctx.fillStyle = '#fff'; ctx.fillText(label, cx, cy + tblH / 2); cy += tblH + gap;
   }
   ctx.fillStyle = C.muted; ctx.font = `${4.2 * MM}px "Sarabun", sans-serif`;
-  ctx.fillText('ดูรูปชุด ราคา แล้วกดเลือก', cx, cy + pH / 4);
-  ctx.fillText('โชว์หน้าจอให้พนักงานได้เลย', cx, cy + pH * 3 / 4); cy += pH + gap;
+  ctx.fillText('ดูผลไม้และราคาวันนี้', cx, cy + pH / 4);
+  ctx.fillText('แตะเลือก แล้วสั่งได้เลย', cx, cy + pH * 3 / 4); cy += pH + gap;
   ctx.font = `${3.2 * MM}px "Sarabun", sans-serif`; ctx.fillText(BASE.replace(/^https?:\/\//, ''), cx, cy + urlH / 2);
   ctx.restore();
 }
@@ -180,7 +182,7 @@ function openPdf(f){
 }
 async function sharePdf(f){
   if (navigator.canShare && navigator.canShare({files: [f]})){
-    try { await navigator.share({files: [f], title: 'QR เมนู สวนบ๊วย'}); setStatus(''); }
+    try { await navigator.share({files: [f], title: 'QR เมนู อากงผลไม้'}); setStatus(''); }
     catch (e){ if (e.name === 'NotAllowedError') setStatus('ไฟล์พร้อมแล้ว แตะ "พิมพ์ / บันทึก PDF" อีกครั้ง'); else setStatus(''); }
   } else { openPdf(f); setStatus(''); }
 }
